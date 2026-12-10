@@ -49,7 +49,7 @@ for r in REG:
     REG[r] = REG[r] / tot
 
 rules = pd.read_csv(PRO / "species_rules.csv").merge(pd.read_csv(PRO / "species.csv", encoding="utf-8-sig"), on="latin_name")
-assert len(rules) == 20
+assert len(rules) == 22
 pts = gpd.read_file(GPKG, layer="gbif_key_species")
 pts = pts[~(pd.to_numeric(pts.uncertainty_m, errors="coerce") > 250)].copy()
 pts["c"] = ((pts.geometry.x - gt[0]) // 30).astype(int); pts["r"] = ((gt[3] - pts.geometry.y) // 30).astype(int)

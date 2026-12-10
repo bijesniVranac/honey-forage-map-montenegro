@@ -1,4 +1,4 @@
-"""Phase 1b: flowering months for the 20 key species, with every source kept side by side.
+"""Phase 1b: flowering months for the 22 key species, with every source kept side by side.
 
 Writes data/processed/flowering.csv and copies the adopted months into species.csv.
 Rule: the Atlas decides; where its species page and table disagree, the span backed by the
@@ -33,8 +33,10 @@ T = {
 "Epilobium angustifolium": (6, 8, "6-8", "6-8", "5-8", f"June-July start group {BG}", "high"),
 "Vaccinium myrtillus": (5, 7, "6-7", "6-7", "5-7", f"starts in May, 65 days {BG}", "medium"),
 "Abies alba": (7, 9, "7-9 honeydew", "7-9 honeydew", "honeydew not given", "", "medium"),
+"Arbutus unedo": (10, 2, "10-2 (honey section: 10-12)", "10-2", "not checked", "", "medium"),
+"Hedera helix": (9, 10, "9-10", "9-10", "not checked", f"8-10 {KO}; 9-11 Krk/Cres/Pag (hrcak.srce.hr/file/160000)", "high"),
 }
-M = ["", "januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar"]
+M = ["", "januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar", "oktobar", "novembar", "decembar"]
 with (P / "flowering.csv").open("w", newline="", encoding="utf-8-sig") as f:
     w = csv.writer(f)
     w.writerow(["latin_name", "start_month", "end_month", "atlas_species_page", "atlas_table", "floraveg_europe", "regional_evidence", "confidence"])

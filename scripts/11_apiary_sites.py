@@ -13,7 +13,7 @@ from scipy.signal import fftconvolve
 gdal.UseExceptions()
 ROOT = Path(__file__).resolve().parents[1]; PRO = ROOT / "data/processed"
 SITE, GPKG = ROOT / "data/raw/osm/site_layers.gpkg", PRO / "honey_forage.gpkg"
-MONTHS = range(4, 10)
+MONTHS = range(4, 13)
 ref = gdal.Open(str(PRO / "elevation.tif")); gt, prj = ref.GetGeoTransform(), ref.GetProjection()
 el = ref.ReadAsArray().astype("float32"); ny, nx = el.shape
 slope = gdal.Open(str(PRO / "slope.tif")).ReadAsArray()
@@ -54,7 +54,7 @@ for m in MONTHS:
     a = gdal.Open(str(PRO / f"forage_{m:02d}.tif")).ReadAsArray().astype("float32"); a[a == 255] = 0
     f3[m] = np.clip(fftconvolve(a, disk, "same") / den, 0, 100).astype("float32")
     save(f3[m], f"forage3km_{m:02d}.tif", f"Mean forage within 3 km, month {m}")
-season = sum(f3.values()) / 6
+season = sum(f3.values()) / len(MONTHS)
 s_for = np.clip(season / np.percentile(season[land], 99), 0, 1)
 print("3 km season mean percentiles", np.percentile(season[land], [5, 25, 50, 75, 95, 99]).round(1))
 
@@ -122,7 +122,7 @@ def pick(rank, n, taken, gap):
 sites = [(p, "season") for p in pick(sm, 40, [], 5000)]
 ok = sm >= 60                                           # still a good site in other respects
 for m in MONTHS:
-    for p in pick(np.where(ok, f3[m], 0).astype("float32"), 10, [q for q, k in sites if k != "season"], 5000):
+    for p in pick(np.where(ok, f3[m], 0).astype("float32"), 10 if m < 12 else 0, [q for q, k in sites if k != "season"], 5000):
         if all(np.hypot(p[0] - q[0], p[1] - q[1]) * 30 >= 2000 for q, _ in sites):
             sites.append((p, f"month {m}"))
 rows = []
@@ -134,7 +134,7 @@ for (R, C), kind in sites:
 g = pd.DataFrame(rows); g = gpd.GeoDataFrame(g, geometry=gpd.points_from_xy(g.x, g.y), crs=32634).drop(columns=["x", "y"])
 g = g.sjoin(mun[["name", "geometry"]].rename(columns={"name": "municipality"}), how="left").drop(columns="index_right")
 g = g.sjoin_nearest(pl[["name", "geometry"]].rename(columns={"name": "nearest_place"}), distance_col="place_m").drop(columns="index_right")
-g = g[~g.index.duplicated()].sort_values("score", ascending=False).reset_index(drop=True); g["place_m"] = g.place_m.round()
+g = g[~g.index.duplicated()]; g = g.assign(k=g.picked_for != "season").sort_values(["k", "score"], ascending=[True, False]).drop(columns="k").reset_index(drop=True); g["place_m"] = g.place_m.round(); g["nearest_place"] = g.nearest_place.str.split(" - ").str[0]
 g["site_id"] = g.index + 1
 g.to_file(GPKG, layer="apiary_sites", driver="GPKG")
 g.drop(columns="geometry").to_csv(PRO / "apiary_sites.csv", index=False, encoding="utf-8-sig")

@@ -1,7 +1,7 @@
 // All data sources, shown on the "O projektu i izvori" page. Keep in step with SOURCES.md and the print maps.
 const SOURCES = [
   ["Biljke i cvjetanje", [
-    ["Beloica, J. i Medarević, M. (ur.) (2023). Atlas medonosnih biljaka Crne Gore. Ministarstvo poljoprivrede, šumarstva i vodoprivrede Crne Gore.", "Glavni izvor: izbor 20 vrsta, vrijeme cvjetanja, medonosna vrijednost, staništa i visine. Koristimo činjenice; tekst i fotografije iz Atlasa nisu preneseni."],
+    ["Beloica, J. i Medarević, M. (ur.) (2023). Atlas medonosnih biljaka Crne Gore. Ministarstvo poljoprivrede, šumarstva i vodoprivrede Crne Gore.", "Glavni izvor: izbor 22 vrste, vrijeme cvjetanja, medonosna vrijednost, staništa i visine. Koristimo činjenice; tekst i fotografije iz Atlasa nisu preneseni."],
     ["Jovančević, R. i dr. (1991). Medonosne biljke u Biogradskoj gori i okolini.", "Dopuna vremena cvjetanja u planini.", "https://canupub.me/soxd"],
     ["Univerzitet Crne Gore, nastavni materijal Pčelarstvo, IV dio.", "Dopuna vremena cvjetanja.", "https://www.ucg.ac.me/skladiste/blog_43791/objava_73791/fajlovi/IV%20dio%20pcelarstvo.docx"],
     ["Britvec, M., Ljubičić, I. i Šimunić, R. Medonosno bilje kamenjarskih pašnjaka otoka Krka, Cresa i Paga.", "Dopuna vremena cvjetanja na primorju.", "https://hrcak.srce.hr/file/160000"],
@@ -16,7 +16,7 @@ const SOURCES = [
     ["Copernicus DEM GLO-30", "Visina, nagib i strana terena. © DLR e.V. 2010–2014 i © Airbus Defence and Space GmbH 2014–2018, obezbijeđeno preko programa COPERNICUS Evropske unije i ESA; sva prava zadržana.", "https://dataspace.copernicus.eu"]
   ]],
   ["Provjera karte", [
-    ["GBIF.org, nalazi ključnih vrsta u Crnoj Gori (preuzeto 10.12.2026)", "1.022 nalaza iz 18 zbirki, najviše iNaturalist (doi.org/10.15468/ab3s5x), Pl@ntNet (10.15468/mma2ec i 10.15468/gtebaa) i Observation.org (10.15468/5nilie). Korišćeno za provjeru i podešavanje karte i za prikaz nalaza u sloju „Gdje raste biljka“. Licence CC BY 4.0 i CC BY-NC 4.0.", "https://www.gbif.org"],
+    ["GBIF.org, nalazi ključnih vrsta u Crnoj Gori (preuzeto 10.12.2026)", "1.239 nalaza iz 19 zbirki, najviše iNaturalist (doi.org/10.15468/ab3s5x), Pl@ntNet (10.15468/mma2ec i 10.15468/gtebaa) i Observation.org (10.15468/5nilie). Korišćeno za provjeru i podešavanje karte i za prikaz nalaza u sloju „Gdje raste biljka“. Licence CC BY 4.0 i CC BY-NC 4.0.", "https://www.gbif.org"],
     ["Copernicus HR-VPP, početak vegetacije", "Provjera kašnjenja cvjetanja sa visinom. Copernicus Land Monitoring Service.", "https://land.copernicus.eu"]
   ]],
   ["Putevi, mjesta i granice", [

@@ -1,4 +1,4 @@
-"""Phase 5: seasonal migration plans (April-September) with drive times. Run with QGIS Python.
+"""Phase 5: seasonal migration plans (April-December) with drive times. Run with QGIS Python.
 
 For every municipal seat: hives winter at a home site (best season forage within 15 km of the seat), then each month may stand
 at any candidate site or at home. Exact dynamic programming maximises
@@ -15,7 +15,7 @@ from scipy.spatial import cKDTree
 gdal.UseExceptions()
 ROOT = Path(__file__).resolve().parents[1]; PRO = ROOT / "data/processed"
 REF, GPKG = PRO / "osm_reference.gpkg", PRO / "honey_forage.gpkg"
-MONTHS = list(range(4, 10)); FIX, HOUR, VISIT, TRIPS = 5, 3, 1, 2
+N = 9; MONTHS = list(range(4, 13)); FIX, HOUR, VISIT, TRIPS = 5, 3, 1, 2
 SPEED = {"1": 75, "2": 50, "3": 40, "4": 28, "5": 22, "6": 15, "7": 12}
 SOFT = ("unpaved", "gravel", "ground", "dirt", "compacted", "earth", "grass", "fine_gravel", "rock", "pebblestone", "sand", "mud")
 
@@ -93,10 +93,10 @@ def plan(h, fix, hour, vis=VISIT, maxleg=4.0):
     val = np.full(len(use), -1e9); val[hi] = 0                # winter at home
     gain = F[use] - (vis * 2 * TRIPS * visit[h - ns, use])[:, None]
     back = []
-    for k in range(6):
+    for k in range(N):
         t = val[:, None] - cost; back.append(t.argmax(0)); val = t.max(0) + gain[:, k]
     val = val - cost[:, hi]; j = int(val.argmax()); seq = [j]
-    for k in range(5, 0, -1):
+    for k in range(N - 1, 0, -1):
         j = int(back[k][j]); seq.append(j)
     return [int(use[q]) for q in seq[::-1]]
 def path(i, j):
@@ -114,11 +114,11 @@ for q, (mn, _) in enumerate(seats):
         if i == j:
             continue
         nodes, dist = path(i, j); moves += 1; tot_h += drive[i, j]; tot_km += dist
-        legs.append(dict(town=mn, leg=moves, month=4 + k, kind="home" if k == 6 else "out", from_place=P.label[i], to_place=P.label[j], to_site_id=int(P.site_id[j]), to_elevation=round(P.elevation[j]),
+        legs.append(dict(town=mn, leg=moves, month=4 + k, kind="home" if k == N else "out", from_place=P.label[i], to_place=P.label[j], to_site_id=int(P.site_id[j]), to_elevation=round(P.elevation[j]),
                          km=round(dist, 1), minutes=round(drive[i, j] * 60), geometry=shapely.LineString(node[nodes]) if len(nodes) > 1 else None))
-    fs, fh = F[seq, range(6)].sum(), F[h].sum()
-    summ.append(dict(town=mn, plan=" | ".join(P.label[s] for s in seq), site_ids="-".join(str(P.site_id[s]) for s in seq), moves=moves, total_km=round(tot_km), total_hours=round(tot_h, 1), visit_hours=round(2 * TRIPS * visit[q, seq].sum()), visit_hours_home=round(2 * TRIPS * visit[q, h] * 6),
-                     longest_hours=round(max([0] + [drive[full[k], full[k + 1]] for k in range(7)]), 1), forage_plan=round(fs), forage_home=round(fh), gain_pct=round((fs / fh - 1) * 100) if fh else None))
+    fs, fh = F[seq, range(N)].sum(), F[h].sum()
+    summ.append(dict(town=mn, plan=" | ".join(P.label[s] for s in seq), site_ids="-".join(str(P.site_id[s]) for s in seq), moves=moves, total_km=round(tot_km), total_hours=round(tot_h, 1), visit_hours=round(2 * TRIPS * visit[q, seq].sum()), visit_hours_home=round(2 * TRIPS * visit[q, h] * N),
+                     longest_hours=round(max([0] + [drive[full[k], full[k + 1]] for k in range(N + 1)]), 1), forage_plan=round(fs), forage_home=round(fh), gain_pct=round((fs / fh - 1) * 100) if fh else None))
 for mn in {x["town"] for x in legs}:            # where the hives stand in August
     q = [s[0] for s in seats].index(mn); aug = plan(ns + q, FIX, HOUR)[4]
     for x in legs:
@@ -132,4 +132,4 @@ pd.set_option("display.width", 300, "display.max_colwidth", 170); print(Q.to_str
 for fx, hr, vs in ((0, 0, 0), (5, 3, .5), (5, 3, 1), (10, 5, 1), (5, 3, 2), (15, 8, 2)):
     z = [plan(ns + q, fx, hr, vs) for q in range(len(seats))]
     print("sensitivity: move", fx, "hour", hr, "visit", vs, "| towns that move", sum(any(x != ns + q for x in s) for q, s in enumerate(z)),
-          "mean forage", round(np.mean([F[s, range(6)].sum() for s in z])))
+          "mean forage", round(np.mean([F[s, range(N)].sum() for s in z])))

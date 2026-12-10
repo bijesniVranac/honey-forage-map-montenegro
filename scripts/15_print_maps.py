@@ -14,9 +14,10 @@ assert prj.fileName().replace("\\", "/") == BASE + "honey_forage_map.qgz"
 GP = BASE + "data/processed/honey_forage.gpkg|layername="
 REF = BASE + "data/processed/osm_reference.gpkg|layername="
 OUT = BASE + "output/print/"; os.makedirs(OUT, exist_ok=True)
-MON = {4: "April", 5: "Maj", 6: "Jun", 7: "Jul", 8: "Avgust", 9: "Septembar"}
+MON = {4: "April", 5: "Maj", 6: "Jun", 7: "Jul", 8: "Avgust", 9: "Septembar", 10: "Oktobar", 11: "Novembar", 12: "Decembar"}
 TITLE = {4: "April: paša tek počinje i svuda je vrlo slaba", 5: "Maj: najjača paša je u južnim nizijama", 6: "Jun: jaka paša od Cetinja do Šavnika",
-         7: "Jul: vrhunac paše u planinama oko Šavnika", 8: "Avgust: paša se drži od Nikšića do Šavnika", 9: "Septembar: najviše ostaje kod Nikšića i Tuzi"}
+         7: "Jul: vrhunac paše u planinama oko Šavnika", 8: "Avgust: paša se drži od Nikšića do Šavnika", 9: "Septembar: najviše ostaje kod Cetinja, Tuzi i Nikšića",
+         10: "Oktobar: najjača paša je na primorju", 11: "Novembar: pašu ima samo primorje, cvjeta maginja", 12: "Decembar: na primorju još cvjeta maginja"}
 INK, GREY, HI = "#222222", "#666666", "#b35806"
 CITE = "Beloica, J. i Medarević, M. (ur.) (2023). Atlas medonosnih biljaka Crne Gore. Ministarstvo poljoprivrede, šumarstva i vodoprivrede Crne Gore"
 # complete source list; keep in step with SOURCES.md and docs/sources.js
@@ -28,15 +29,15 @@ SRC = ("Izvori podataka.  Biljke i cvjetanje: " + CITE + " (glavni izvor); Jovan
        "Provjera: GBIF.org, nalazi preuzeti 10.12.2026; Copernicus HR-VPP.  Putevi, mjesta i granice: © OpenStreetMap saradnici (ODbL), preko Geofabrik i Overpass API; mala karta: Natural Earth.")
 RULE = "  Udaljenost pčelinjaka: Pravilnik 320-1882/15-4 (2016), član 5."
 LIMIT = ("Karta je procjena modela, a ne mjerenje. Pokrivenost zemljišta je procjena sa satelitskih snimaka, medenje se mijenja iz godine u godinu, "
-         "a paša na primorju i u jesen je vjerovatno potcijenjena.")
+         "a od oktobra do decembra hladnoća i kiša često sprečavaju let pčela.")
 today = datetime.date.today().strftime("%d.%m.%Y.")
 
 # ---- flowering calendar as vector SVG
 sp = {r["latin_name"]: r for r in csv.DictReader(open(BASE + "data/processed/species.csv", encoding="utf-8-sig"))}
-fl = {r["latin_name"]: (int(r["start_month"]), int(r["end_month"])) for r in csv.DictReader(open(BASE + "data/processed/flowering.csv", encoding="utf-8-sig"))}
-MS = list(range(3, 11)); MN = "mar apr maj jun jul avg sep okt".split()
+fl = {r["latin_name"]: (int(r["start_month"]), int(r["end_month"]) + 12 * (int(r["end_month"]) < int(r["start_month"]))) for r in csv.DictReader(open(BASE + "data/processed/flowering.csv", encoding="utf-8-sig"))}
+MS = list(range(3, 15)); MN = "mar apr maj jun jul avg sep okt nov dec jan feb".split()
 def calendar_svg(path, month=None):
-    rows = sorted(fl.items(), key=lambda k: (k[1], k[0])); rh, x0, cw = 8, 104, 14; W, H = x0 + cw * 8, 10 + rh * len(rows)
+    rows = sorted(fl.items(), key=lambda k: (k[1], k[0])); rh, x0, cw = 8, 104, 10; W, H = x0 + cw * 12, 10 + rh * len(rows)
     s = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}mm" height="{H}mm" font-family="Arial">']
     if month:
         s.append(f'<rect x="{x0 + (month - 3) * cw}" y="0" width="{cw}" height="{H}" fill="#fee0b6"/>')
@@ -128,8 +129,8 @@ report = []
 if "a1" in DO:
     y = new_layout("Glavna karta A1", 594, 841)
     mp = mapitem(y, 24, 92, 546, 660, 320000, [tnA1, st, rd, muA1, mask, pot, relief]); y.setReferenceMap(mp)
-    text(y, "Najbogatija paša je od Cetinja do Nikšića i oko Šavnika", 24, 24, 546, 30, 58, True)
-    text(y, "Potencijal medonosne paše u Crnoj Gori: 20 ključnih vrsta iz Atlasa medonosnih biljaka, staništa, visina i nagib terena", 24, 54, 546, 12, 24, False, False, GREY)
+    text(y, "Najbogatija paša je od Ulcinja i Tuzi do Nikšića", 24, 24, 546, 30, 58, True)
+    text(y, "Potencijal medonosne paše u Crnoj Gori: 22 ključne vrste iz Atlasa medonosnih biljaka, staništa, visina i nagib terena", 24, 54, 546, 12, 24, False, False, GREY)
     line(y, 24, 70, 546, .6)
     e = swatches(y, 405, 92, 9, 11.5, 22, "Jačina paše")
     s = QgsLayoutItemShape(y); s.setShapeType(QgsLayoutItemShape.Ellipse); s.setSymbol(fill("#d7301f")); place(y, s, 409, e + 4, 6.5, 6.5); text(y, "predložena mjesta za pčelinjak (vidi spisak)", 424, e + 2.6, 146, 10, 20)
@@ -138,7 +139,7 @@ if "a1" in DO:
     locator(y, 24, 92, 100, 80)
     text(y, "Jadransko more", 78, 592, 70, 9, 20, False, True, "#6b8ba4")
     # flowering calendar, lower right
-    text(y, "Kalendar cvjetanja 20 ključnih vrsta", 326, 592, 244, 10, 24, True)
+    text(y, "Kalendar cvjetanja 22 ključne vrste", 326, 592, 244, 10, 24, True)
     picture(y, OUT + "calendar.svg", 326, 604, 190, 151)
     # top ten sites, lower left
     text(y, "Deset najboljih mjesta za pčelinjak", 24, 625, 180, 10, 22, True)

@@ -1,79 +1,95 @@
-﻿picked_for,score,elevation,forage_04,forage_05,forage_06,forage_07,forage_08,forage_09,best_month,road_m,water_m,national_park,municipality,nearest_place,place_m,site_id
-season,100,759,4,29,67,68,64,54,7,175,242,False,Nikšić,Željev Do,845.0,1
-season,100,183,7,52,62,53,52,50,6,150,242,False,Tuzi,Dinoša,1241.0,2
-season,100,1011,3,29,65,67,62,45,7,124,162,False,Pljevlja,Donje Jugovo,75.0,3
-season,100,910,3,25,62,68,71,60,8,90,247,False,Nikšić,Bačovići,646.0,4
-season,100,1077,2,18,52,72,78,64,8,182,309,False,Nikšić,Deminjače,176.0,5
-season,99,1148,2,27,65,69,62,44,7,150,283,False,Bijelo Polje,Dupljaci,167.0,6
-season,98,132,5,38,64,57,53,47,6,60,85,False,Podgorica,Gluvčev Do,2054.0,7
-season,97,1128,3,28,63,65,59,42,7,90,362,False,Pljevlja,Demići,613.0,8
-season,96,1483,1,19,57,71,64,43,7,30,324,False,Žabljak,Ošlji do,541.0,9
-season,96,54,7,56,53,45,45,44,5,95,190,False,Danilovgrad,Kosić,2606.0,10
-season,96,1434,1,15,52,73,64,44,7,67,60,False,Plužine,Nikolin do,158.0,11
-season,96,365,6,44,61,50,46,43,6,451,323,False,Podgorica,Raći,587.0,12
-season,96,742,4,26,61,63,62,51,7,124,402,False,Cetinje,Miške,427.0,13
-season,95,1345,2,22,56,67,59,41,7,60,190,False,Šavnik,Dubovac,178.0,14
-season,95,1078,3,27,59,62,56,41,7,95,175,False,Pljevlja,Potok,294.0,15
-season,95,1087,3,27,58,62,55,40,7,339,42,False,Pljevlja,Šip,896.0,16
-season,95,1393,3,20,55,67,59,41,7,309,258,False,Šavnik,Jelića Dolina,623.0,17
-season,95,1213,4,27,60,62,55,40,7,134,247,False,Bijelo Polje,Ladnići,1669.0,18
-season,94,769,4,25,58,57,52,43,6,108,270,False,Cetinje,Trnjine,747.0,19
-season,94,1391,3,23,56,64,57,40,7,67,234,False,Plužine,Lijepi pod,460.0,20
-season,93,1333,2,23,53,62,56,40,7,90,283,False,Žabljak,Šumanovac,534.0,21
-season,93,960,4,27,56,59,52,38,7,60,60,False,Šavnik,Donja Čeoca,1200.0,22
-season,93,1720,1,11,47,72,63,43,7,510,120,False,Žabljak,Šaransko polje,1344.0,23
-season,93,1397,2,19,52,64,58,40,7,108,67,False,Žabljak,Bare Žugića,313.0,24
-season,92,42,6,48,49,43,44,43,6,95,60,False,Tuzi,Tuzi,1034.0,25
-season,92,879,5,27,56,57,50,37,7,182,350,False,Plužine,Zabrđe,1534.0,26
-season,92,72,7,49,55,43,38,37,6,60,60,False,Podgorica,Piperi,1312.0,27
-season,92,1594,2,14,48,67,59,39,7,162,268,False,Šavnik,Čurovića katun,607.0,28
-season,92,804,4,23,53,56,54,45,7,108,272,False,Cetinje,Makljen,143.0,29
-season,92,1468,2,12,42,63,66,51,8,499,481,False,Nikšić,Vučje,1029.0,30
-season,92,1113,3,15,42,57,61,50,8,201,212,False,Nikšić,Ubla,797.0,31
-season,91,1450,3,20,51,60,54,37,7,180,306,False,Plužine,Šljivovica,2036.0,32
-season,91,1095,5,26,54,55,49,35,7,95,218,False,Bijelo Polje,Đalovići,615.0,33
-season,91,1469,3,20,50,61,54,37,7,153,85,False,Plužine,Glišovići,240.0,34
-season,91,1495,1,11,44,67,58,41,7,450,60,False,Plužine,Miletići,3461.0,35
-season,91,1187,3,23,51,58,51,36,7,153,300,False,Petnjica,Dobrodole,1002.0,36
-season,91,948,3,17,45,55,56,46,8,339,255,False,Cetinje,Dubovik,1165.0,37
-season,91,406,4,28,57,56,51,44,6,234,134,False,Nikšić,Žugljaj,800.0,38
-season,91,38,7,54,48,39,37,37,5,150,162,False,Danilovgrad,Mareza,622.0,39
-season,90,1457,2,17,48,62,54,37,7,60,127,False,Petnjica,Haništa,486.0,40
-month 6,88,704,5,31,68,65,58,50,6,0,1072,False,Nikšić,Petrovići,635.0,41
-month 5,87,429,7,49,58,46,43,42,6,558,713,False,Podgorica,Duga,819.0,42
-month 8,85,881,3,25,60,66,68,56,8,234,2448,False,Cetinje,Grabova Gomila,322.0,43
-month 7,83,1403,1,20,57,69,64,44,7,60,845,False,Žabljak,Kulaš,1991.0,44
-month 5,82,70,7,56,49,42,42,42,5,67,551,False,Danilovgrad,Daljam,2357.0,45
-month 6,81,750,4,30,68,68,67,56,6,90,7808,False,Nikšić,Smrduša,3146.0,46
-month 6,80,884,3,26,65,72,74,62,8,90,4916,False,Nikšić,Miljanići,221.0,47
-month 9,79,922,3,21,51,58,60,50,8,85,3004,False,Nikšić,Gornja Trepča,1081.0,48
-month 6,78,1102,2,30,71,73,67,47,7,190,2135,False,Bijelo Polje,Osmanbegovo selo,822.0,49
-month 5,77,169,8,52,55,44,42,41,6,108,1590,False,Tuzi,Vuksanlekići,1678.0,50
-month 5,77,12,5,49,41,40,44,44,5,95,792,False,Zeta,Goričani,341.0,51
-month 9,77,1177,2,14,40,59,63,52,8,95,3928,False,Nikšić,Podjelje,251.0,52
-month 8,77,1122,2,17,48,68,72,60,8,0,4090,False,Nikšić,Koprivice,562.0,53
-month 8,75,1017,3,22,56,66,69,57,8,255,4435,False,Nikšić,Vala,1145.0,54
-month 8,73,1126,2,16,46,64,68,56,8,384,3251,False,Nikšić,Vučido,1932.0,55
-month 9,73,45,6,58,50,46,49,49,5,190,85,False,Danilovgrad,Kosić,1331.0,56
-month 6,72,922,3,29,69,70,71,59,8,726,3636,False,Nikšić,Balosave,2150.0,57
-month 9,71,990,3,19,49,60,63,52,8,127,7536,False,Cetinje,Jama Ćevska,6101.0,58
-month 5,70,134,8,52,49,38,35,35,5,180,240,False,Podgorica,Mareza,2308.0,59
-month 5,70,220,8,53,49,39,37,37,5,579,1396,False,Podgorica,Barutana,2308.0,60
-month 5,69,93,8,54,49,39,37,37,5,134,162,False,Podgorica,Radevići,310.0,61
-month 4,68,952,10,19,22,20,14,11,6,108,60,False,Kolašin,Jezerca,399.0,62
-month 9,68,1353,2,14,43,62,66,52,8,807,3813,False,Nikšić,Ivanje,1743.0,63
-month 5,68,482,8,50,56,42,38,38,6,0,912,False,Podgorica,Zavala,775.0,64
-month 8,67,1565,1,11,46,68,67,47,7,301,2250,False,Nikšić,Ćeranića gora,606.0,65
-month 7,67,1489,2,23,60,70,63,44,7,1149,3446,False,Bijelo Polje,Vuknići,2464.0,66
-month 4,67,726,10,18,25,25,18,15,7,190,295,False,Pljevlja,Gornji Gradac,469.0,67
-month 8,66,1057,3,24,58,64,66,55,8,895,6373,False,Nikšić,Prigradina,1488.0,68
-month 4,64,766,11,17,22,22,14,12,6,424,408,False,Pljevlja,Rosulje,281.0,69
-month 9,64,1234,3,14,41,59,62,51,8,190,1761,False,Nikšić,Vukotino Polje,530.0,70
-month 4,62,1161,10,19,22,20,14,11,6,285,108,False,Kolašin,Šljive,882.0,71
-month 4,62,805,11,19,24,23,16,12,6,108,741,False,Mojkovac,Gilinoge,518.0,72
-month 4,61,1083,11,18,21,19,13,10,6,108,911,False,Pljevlja,Ograde,230.0,73
-month 4,61,735,11,16,21,19,11,9,6,180,576,False,Pljevlja,Babići,675.0,74
-month 4,61,1184,11,18,19,16,9,7,6,218,725,False,Kolašin,Otročkovina,788.0,75
-month 4,61,885,10,19,25,23,16,12,6,90,150,False,Bijelo Polje,Ostrelj,704.0,76
-month 4,61,972,10,20,30,29,22,16,6,182,85,False,Bijelo Polje,Lopari,504.0,77
-month 7,61,1402,2,21,57,69,62,42,7,127,2801,False,Plužine,Lice,486.0,78
+﻿picked_for,score,elevation,forage_04,forage_05,forage_06,forage_07,forage_08,forage_09,forage_10,forage_11,forage_12,best_month,road_m,water_m,national_park,municipality,nearest_place,place_m,site_id
+season,100,759,4,29,67,68,64,58,25,0,0,7,175,242,False,Nikšić,Željev Do,845.0,1
+season,100,183,7,52,62,53,52,56,26,0,0,6,150,242,False,Tuzi,Dinoša,1241.0,2
+season,100,910,3,25,62,68,71,62,25,0,0,8,90,247,False,Nikšić,Bačovići,646.0,3
+season,100,1077,2,18,52,72,78,66,25,0,0,8,182,309,False,Nikšić,Deminjače,176.0,4
+season,99,132,5,38,64,57,53,54,24,0,0,6,60,85,False,Podgorica,Gluvčev Do,2054.0,5
+season,97,54,7,56,53,45,45,52,26,0,0,5,95,190,False,Danilovgrad,Kosić,2606.0,6
+season,97,365,6,44,61,50,46,51,25,0,0,6,451,323,False,Podgorica,Raći,587.0,7
+season,96,1011,3,29,65,67,62,46,1,0,0,7,124,162,False,Pljevlja,Donje Jugovo,75.0,8
+season,96,742,4,26,61,63,62,56,23,0,0,7,124,402,False,Cetinje,Miške,427.0,9
+season,95,1148,2,27,65,69,62,44,1,0,0,7,150,283,False,Bijelo Polje,Dupljaci,167.0,10
+season,95,769,4,25,58,57,52,49,22,0,0,6,108,270,False,Cetinje,Trnjine,747.0,11
+season,94,72,7,49,55,43,38,47,25,0,0,6,60,60,False,Podgorica,Piperi,1312.0,12
+season,93,1112,3,28,62,64,58,43,2,0,0,7,234,242,False,Pljevlja,Demići,534.0,13
+season,93,38,7,54,48,39,37,46,24,0,0,5,150,162,False,Danilovgrad,Mareza,622.0,14
+season,92,42,6,48,49,43,44,47,20,0,0,6,95,60,False,Tuzi,Tuzi,1034.0,15
+season,92,804,4,23,53,56,54,50,22,0,0,7,108,272,False,Cetinje,Makljen,143.0,16
+season,92,1483,1,19,57,71,64,43,0,0,0,7,30,324,False,Žabljak,Ošlji do,541.0,17
+season,92,406,4,28,57,56,51,51,24,0,0,6,234,134,False,Nikšić,Žugljaj,800.0,18
+season,92,1434,1,15,52,73,64,44,0,0,0,7,67,60,False,Plužine,Nikolin do,158.0,19
+season,92,1345,2,22,56,67,59,42,0,0,0,7,60,190,False,Šavnik,Dubovac,178.0,20
+season,92,1078,3,27,59,62,56,42,1,0,0,7,95,175,False,Pljevlja,Potok,294.0,21
+season,92,1113,3,15,42,57,61,52,20,0,0,8,201,212,False,Nikšić,Ubla,797.0,22
+season,92,127,6,36,56,46,38,45,24,0,0,6,95,124,False,Tuzi,Lovka,1091.0,23
+season,91,1087,3,27,58,62,55,41,1,0,0,7,339,42,False,Pljevlja,Šip,896.0,24
+season,91,948,3,17,45,55,56,49,20,0,0,8,339,255,False,Cetinje,Dubovik,1165.0,25
+season,91,1393,3,20,55,67,59,42,1,0,0,7,309,258,False,Šavnik,Jelića Dolina,623.0,26
+season,91,686,4,25,55,52,45,44,20,0,0,6,67,247,False,Nikšić,Vidrovan,1136.0,27
+season,91,1213,4,27,60,62,55,41,1,0,0,7,134,247,False,Bijelo Polje,Ladnići,1669.0,28
+season,91,470,6,33,58,48,39,44,22,0,0,6,42,417,False,Podgorica,Gornji Medun,339.0,29
+season,90,672,5,28,56,49,39,42,22,0,0,6,256,277,False,Cetinje,Bokovo,1019.0,30
+season,90,960,4,27,56,59,52,39,2,0,0,7,60,60,False,Šavnik,Donja Čeoca,1200.0,31
+season,90,34,8,41,31,16,10,23,52,29,29,10,134,67,False,Ulcinj,Donja Klezna,645.0,32
+season,90,44,6,45,50,38,32,43,23,0,0,6,190,60,False,Danilovgrad,Tunjevo,1631.0,33
+season,90,1468,2,12,42,63,66,51,12,0,0,8,499,481,False,Nikšić,Vučje,1029.0,34
+season,90,621,4,27,54,50,42,43,20,0,0,6,108,180,False,Nikšić,Grebice,2046.0,35
+season,90,915,4,20,47,50,51,47,20,0,0,8,90,324,False,Nikšić,Vilusi,1208.0,36
+season,89,1333,2,23,53,62,56,40,0,0,0,7,90,283,False,Žabljak,Šumanovac,534.0,37
+season,89,1720,1,11,47,72,63,43,0,0,0,7,510,120,False,Žabljak,Šaransko polje,1344.0,38
+season,89,879,5,27,56,57,50,39,3,0,0,7,182,350,False,Plužine,Zabrđe,1534.0,39
+season,89,1397,2,19,52,64,58,40,0,0,0,7,108,67,False,Žabljak,Bare Žugića,313.0,40
+month 5,90,455,7,49,58,46,43,51,25,0,0,6,558,836,False,Podgorica,Pavličići,896.0,41
+month 6,88,704,5,31,68,65,58,55,24,0,0,6,0,1072,False,Nikšić,Petrovići,635.0,42
+month 8,85,881,3,25,60,66,68,59,24,0,0,8,234,2448,False,Cetinje,Grabova Gomila,322.0,43
+month 5,83,70,7,56,49,42,42,50,25,0,0,5,67,551,False,Danilovgrad,Daljam,2357.0,44
+month 6,81,750,4,30,68,68,67,59,25,0,0,6,90,7808,False,Nikšić,Smrduša,3146.0,45
+month 10,81,77,7,39,31,16,10,23,51,28,28,10,170,481,False,Ulcinj,Donji Kozić,606.0,46
+month 6,80,884,3,26,65,72,74,65,26,0,0,8,90,4916,False,Nikšić,Miljanići,221.0,47
+month 7,79,1403,1,20,57,69,64,44,0,0,0,7,60,845,False,Žabljak,Kulaš,1991.0,48
+month 9,79,920,3,21,51,58,60,54,23,0,0,8,85,3046,False,Nikšić,Gornja Trepča,1053.0,49
+month 5,78,169,8,52,55,44,42,49,24,0,0,6,108,1590,False,Tuzi,Vuksanlekići,1678.0,50
+month 5,77,12,5,49,41,40,44,48,19,0,0,5,95,792,False,Zeta,Goričani,341.0,51
+month 8,77,1122,2,17,48,68,72,62,24,0,0,8,0,4090,False,Nikšić,Koprivice,562.0,52
+month 6,76,1102,2,30,71,73,67,48,1,0,0,7,190,2135,False,Bijelo Polje,Osmanbegovo selo,822.0,53
+month 11,76,25,4,24,24,13,6,18,38,20,20,10,95,42,False,Herceg Novi,Sutorina,224.0,54
+month 8,75,1017,3,22,56,66,69,60,24,0,0,8,255,4435,False,Nikšić,Vala,1145.0,55
+month 8,73,1126,2,16,46,64,68,58,22,0,0,8,384,3251,False,Nikšić,Vučido,1932.0,56
+month 5,72,220,8,53,49,39,37,46,23,0,0,5,579,1396,False,Podgorica,Barutana,2308.0,57
+month 5,72,134,8,52,49,38,35,45,24,0,0,5,180,240,False,Podgorica,Mareza,2308.0,58
+month 6,72,922,3,29,69,70,71,63,26,0,0,8,726,3636,False,Nikšić,Balosave,2150.0,59
+month 9,72,993,3,19,50,60,63,55,23,0,0,8,90,7471,False,Cetinje,Jama Ćevska,6136.0,60
+month 10,71,9,5,29,26,13,7,21,41,20,20,10,153,201,True,Bar,Boljevići,1009.0,61
+month 5,70,93,8,54,49,39,37,46,24,0,0,5,134,162,False,Podgorica,Radevići,310.0,62
+month 5,70,482,8,50,56,42,38,47,25,0,0,6,0,912,False,Podgorica,Zavala,775.0,63
+month 10,70,294,6,35,33,19,12,24,48,24,24,10,323,1103,False,Bar,Vukići,980.0,64
+month 10,69,318,6,32,26,14,9,20,47,27,27,10,30,1061,False,Kotor,Glavati,567.0,65
+month 4,68,952,10,19,22,20,14,16,5,0,0,6,108,60,False,Kolašin,Jezerca,399.0,66
+month 9,67,1180,3,14,40,58,62,53,21,0,0,8,361,3726,False,Nikšić,Podgradina,738.0,67
+month 10,67,63,6,34,25,14,10,21,43,22,22,10,247,1460,False,Ulcinj,Ulcinj,2869.0,68
+month 11,67,496,4,25,25,15,10,18,34,16,16,10,417,1026,False,Bar,Donja Poda,933.0,69
+month 4,66,766,11,17,22,22,14,21,9,0,0,6,424,408,False,Pljevlja,Rosulje,281.0,70
+month 8,66,1057,3,24,58,64,66,58,24,0,0,8,895,6373,False,Nikšić,Prigradina,1488.0,71
+month 10,66,184,6,29,21,10,7,17,43,26,26,10,120,780,False,Kotor,Lješevići,271.0,72
+month 11,66,340,5,27,29,17,10,20,36,16,16,10,108,1722,False,Bar,Gornje Krnjice,1163.0,73
+month 9,65,1330,2,14,44,62,66,54,17,0,0,8,870,3807,False,Nikšić,Ivanje,1679.0,74
+month 4,64,736,10,19,25,26,18,23,8,0,0,7,218,300,False,Pljevlja,Gornji Gradac,497.0,75
+month 8,64,1565,1,11,46,68,67,47,3,0,0,7,301,2250,False,Nikšić,Ćeranića gora,606.0,76
+month 11,63,305,5,29,32,17,7,21,40,18,18,10,108,2866,False,Ulcinj,Stegvaši,418.0,77
+month 4,62,1083,11,18,21,19,13,17,7,0,0,6,108,911,False,Pljevlja,Ograde,230.0,78
+month 4,62,805,11,19,24,23,16,20,8,0,0,6,108,741,False,Mojkovac,Gilinoge,518.0,79
+month 4,62,1161,10,19,22,20,14,17,6,0,0,6,285,108,False,Kolašin,Šljive,882.0,80
+month 4,62,885,10,19,25,23,16,20,8,0,0,6,90,150,False,Bijelo Polje,Ostrelj,704.0,81
+month 7,62,1489,2,23,60,70,63,44,0,0,0,7,1149,3446,False,Bijelo Polje,Vuknići,2464.0,82
+month 10,62,271,5,34,34,18,10,24,44,22,22,10,591,1728,False,Bar,Popratnica,1344.0,83
+month 10,62,29,7,38,22,15,15,24,44,20,20,10,234,1020,False,Ulcinj,Selita,921.0,84
+month 11,62,25,6,32,20,10,8,16,38,22,22,10,499,180,False,Ulcinj,Sveti Đorđe,1467.0,85
+month 11,62,169,5,28,26,15,8,19,38,19,19,10,90,1565,False,Bar,Ćurjan,433.0,86
+month 4,61,972,10,20,30,29,22,24,8,0,0,6,182,85,False,Bijelo Polje,Lopari,504.0,87
+month 4,60,744,11,16,21,19,11,19,10,0,0,6,182,600,False,Pljevlja,Babići,687.0,88
+month 4,60,1203,11,18,19,16,9,13,6,0,0,6,323,732,False,Kolašin,Otročkovina,839.0,89
+month 10,60,260,5,27,22,10,6,15,43,28,28,10,108,3089,False,Herceg Novi,Brguli,430.0,90
+month 11,59,63,4,23,20,11,6,17,35,19,19,10,127,484,False,Kotor,Kavač,322.0,91
+month 11,58,120,4,23,23,12,6,16,32,17,17,10,30,430,False,Bar,Kufin,382.0,92
+month 7,57,1394,2,21,57,69,62,43,0,0,0,7,150,2807,False,Plužine,Lice,477.0,93
+month 11,55,219,4,24,23,12,6,17,37,20,20,10,30,324,False,Bar,Sustaš,400.0,94

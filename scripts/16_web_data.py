@@ -1,12 +1,12 @@
-"""Phase 8: light data files for the web app in docs/data. Run with QGIS Python."""
+"""Phase 8: light data files for the web app in docs/data2. Run with QGIS Python."""
 from pathlib import Path
 import csv, json
 import numpy as np, pandas as pd, geopandas as gpd
 from osgeo import gdal, ogr, osr
 from scipy.signal import fftconvolve
 gdal.UseExceptions()
-ROOT = Path(__file__).resolve().parents[1]; PRO = ROOT / "data/processed"; OUT = ROOT / "docs/data"; OUT.mkdir(parents=True, exist_ok=True)
-GPKG = PRO / "honey_forage.gpkg"; MONTHS = range(4, 10)
+ROOT = Path(__file__).resolve().parents[1]; PRO = ROOT / "data/processed"; OUT = ROOT / "docs/data2"; OUT.mkdir(parents=True, exist_ok=True)
+GPKG = PRO / "honey_forage.gpkg"; MONTHS = range(4, 13)
 COL = [(255, 255, 212), (217, 240, 163), (120, 198, 121), (35, 132, 67), (0, 69, 41)]; LIM = [20, 35, 50, 65]
 mun = gpd.read_file(GPKG, layer="municipalities")
 x0, y0, x1, y1 = mun.to_crs(3857).total_bounds; pad = 1000
@@ -45,7 +45,7 @@ for k, s in enumerate(sp):
     fr = fl[s["latin_name"]]; meta.append(dict(n=s["local_name"].split(" (")[0] + (" (medljika)" if s["latin_name"] == "Abies alba" else ""), l=s["latin_name"], a=int(fr["start_month"]), b=int(fr["end_month"]), v=int(s["nectar_value"]) if s["nectar_value"].isdigit() else 3))
     print(s["latin_name"], f"{hit.sum() / l1k.sum():.0%}")
 zero = np.zeros_like(grid[0])
-png(OUT / "grid.png", [np.vstack([grid[0], grid[3], bits & 255]), np.vstack([grid[1], grid[4], bits >> 8 & 255]), np.vstack([grid[2], grid[5], bits >> 16 & 255])])
+png(OUT / "grid.png", [np.vstack([grid[i], grid[i + 3], grid[i + 6], bits >> 8 * i & 255]) for i in range(3)])   # April-June, July-September, October-December, plants
 # vectors
 r5 = lambda v: round(float(v), 4)
 mp = gpd.read_file(GPKG, layer="forage_pressure"); mp["geometry"] = mp.geometry.simplify_coverage(120) if hasattr(mp.geometry, "simplify_coverage") else mp.simplify(120)

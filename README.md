@@ -2,11 +2,11 @@
 
 **Live map: https://bijesnivranac.github.io/honey-forage-map-montenegro/** (in Montenegrin)
 
-Where and when honey bees find the best forage in Montenegro, month by month from April to September.
+Where and when honey bees find the best forage in Montenegro, month by month from April to December.
 
 ![Print map of forage potential in Montenegro](output/phase7_A1_preview.png)
 
-All values are model estimates, not measurements. Forage on the coast and in autumn is probably underrated.
+All values are model estimates, not measurements. They cover 22 key plants; from October to December cold and rain often keep bees from flying.
 
 ## Sources and licences
 

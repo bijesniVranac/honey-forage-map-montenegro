@@ -6,7 +6,7 @@ from shapely.geometry import MultiLineString
 from shapely.ops import linemerge
 from osgeo import gdal
 gdal.UseExceptions()
-ROOT = Path(__file__).resolve().parents[1]; PRO = ROOT / "data/processed"; OUT = ROOT / "docs/data"; GPKG = PRO / "honey_forage.gpkg"
+ROOT = Path(__file__).resolve().parents[1]; PRO = ROOT / "data/processed"; OUT = ROOT / "docs/data2"; GPKG = PRO / "honey_forage.gpkg"
 meta = json.load(open(OUT / "meta.json", encoding="utf8")); x0, y0, x1, y1 = meta["bounds3857"]
 def dump(name, o): (OUT / name).write_text(json.dumps(o, ensure_ascii=False, separators=(",", ":")), encoding="utf8"); print(name, (OUT / name).stat().st_size // 1024, "KB")
 # roads: one merged geometry per category, simplified
@@ -43,7 +43,7 @@ dump("springs.json", sorted({(round(a.x, 4), round(a.y, 4)) for a in q.geometry}
 # other named places: 3 = part of a town, 4 = locality
 q = gpd.read_file(PRO / "osm_reference.gpkg", layer="places"); q = q[q.category.isin(["gradsko naselje", "lokalitet"]) & q.name.str.contains(r"[^\W\d_]")].to_crs(4326)
 dump("places2.json", [[n, round(g.x, 4), round(g.y, 4), 3 if c == "gradsko naselje" else 4] for n, g, c in zip(q.name, q.geometry, q.category)])
-# the 38 sites that are best in one month only
+# the sites that are best in one month only
 q = gpd.read_file(GPKG, layer="apiary_sites"); q = q[q.site_id > 40].to_crs(4326)
 dump("sites2.json", [dict(id=int(x.site_id), p=x.nearest_place, o=x.municipality, e=int(x.elevation), m=int(x.picked_for.split()[1]), c=[round(x.geometry.x, 4), round(x.geometry.y, 4)]) for _, x in q.iterrows()])
 # colour surfaces, 250 m, most common class
@@ -57,7 +57,7 @@ def surface(name, c, colours):
     b = w.GetRasterBand(1); b.DeleteNoDataValue(); b.SetColorTable(t); b.SetColorInterpretation(gdal.GCI_PaletteIndex)
     gdal.GetDriverByName("PNG").CreateCopy(str(OUT / name), w, options=["ZLEVEL=9"]); Path(str(OUT / name) + ".aux.xml").unlink(missing_ok=True); print(name, (OUT / name).stat().st_size // 1024, "KB", np.bincount(w.ReadAsArray().ravel()))
 surface("season.png", np.digitize(pot, [20, 35, 50, 65]) + 1, ["ffffd4", "d9f0a3", "78c679", "238443", "004529"])
-v = read("best_month.tif"); surface("best.png", np.where(v == 255, 0, v.astype(int) - 3), ["fde725", "7ad151", "22a884", "2a788e", "414487"])          # April .. August
+v = read("best_month.tif"); surface("best.png", np.where(v == 255, 0, v.astype(int) - 3), ["fde725", "90d743", "35b779", "21918c", "31688e", "443983", "440154"])   # April .. October
 v = read("apiary_score.tif"); surface("score.png", np.where(v == 255, 0, np.where(v == 0, 1, np.digitize(v, [40, 60, 75]) + 2)), ["bdbdbd", "ffffcc", "a1dab4", "41b6c4", "225ea8"])
 surface("elevation.png", np.digitize(read("elevation.tif"), [200, 600, 1000, 1400, 1800]) + 1, ["ffffb2", "fed98e", "fe9929", "d95f0e", "993404", "4d1a02"])
 sl = read("slope.tif"); surface("slope.png", np.digitize(sl, [5, 15, 25, 35]) + 1, ["feebe2", "fbb4b9", "f768a1", "c51b8a", "7a0177"])

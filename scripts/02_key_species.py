@@ -1,4 +1,4 @@
-"""Phase 1: write data/processed/species.csv, the 20 key species used for mapping.
+"""Phase 1: write data/processed/species.csv, the 22 key species used for mapping.
 
 Months, ratings and family come from atlas_species_list.csv (Atlas table, pp. 232-254).
 Habitat, altitude and region are paraphrased from the species pages. Blank altitude = not stated in the Atlas.
@@ -33,6 +33,8 @@ KEY = {
 "Epilobium angustifolium": ("ćiprovina", "forest clearings, burnt areas, scree", "", "", [C], f"lowland to high mountain; {EST}", "84-85"),
 "Vaccinium myrtillus": ("borovnica", "acid coniferous and mixed forest, subalpine heath", "", "", [C], EST, "220-221"),
 "Abies alba": ("jela (medljika)", "fir and mixed fir-beech-spruce forest", 800, 1500, [C], "honeydew July-September, not nectar; Atlas also gives 1800 m in brackets", "22-23"),
+"Arbutus unedo": ("maginja (planika)", "maquis, garrigue, evergreen scrub, edge of holm oak woodland, burnt areas, acid soils", 0, 700, [A], "Atlas: never as high as 700 m in Montenegro; GBIF records reach 340 m; cold weather often stops bees during its bloom", "35-37"),
+"Hedera helix": ("bršljan", "forests, forest edge, hedges, walls in settlements, cool moist humus soils", 0, 1450, [A, B, C], "only old climbing plants flower; important winter store; region: our estimate", "103-105"),
 }
 F = ["latin_name", "local_name", "family", "flowering_start", "flowering_end", "nectar_value", "pollen_value",
      "honeydew", "habitat", "altitude_min", "altitude_max", "region", "notes", "atlas_page"]

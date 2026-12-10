@@ -23,7 +23,7 @@ m["hives_km2"] = (m.hives / m.land_km2).round(1)
 eff = m.land_km2 * m.forage_mean / 100
 nat = m.hives.sum() / eff.sum()
 m["pressure"] = (m.hives / eff).round(1); m["rel_pressure"] = (m.hives / eff / nat).round(2)
-season = m[[f"forage_{k:02d}" for k in range(4, 10)]].mean(axis=1)
+season = m[[f"forage_{k:02d}" for k in range(4, 13)]].mean(axis=1)
 eff2 = m.land_km2 * season / 100; m["rel_pressure_season"] = (m.hives / eff2 / (m.hives.sum() / eff2.sum())).round(2)
 m.to_file(GPKG, layer="forage_pressure", driver="GPKG")
 c = m.drop(columns="geometry").sort_values("rel_pressure", ascending=False)

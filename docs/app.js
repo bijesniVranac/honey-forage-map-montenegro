@@ -1,9 +1,9 @@
 "use strict";
 const $ = s => document.querySelector(s);
-const MONTH = { 3: "mart", 4: "april", 5: "maj", 6: "jun", 7: "jul", 8: "avgust", 9: "septembar", 10: "oktobar" };
-const IN_MONTH = { 4: "aprilu", 5: "maju", 6: "junu", 7: "julu", 8: "avgustu", 9: "septembru" };
-const OF_MONTH = { 4: "aprila", 5: "maja", 6: "juna", 7: "jula", 8: "avgusta", 9: "septembra" };
-const SHORT = { 4: "apr", 5: "maj", 6: "jun", 7: "jul", 8: "avg", 9: "sep" };
+const MONTH = { 1: "januar", 2: "februar", 3: "mart", 4: "april", 5: "maj", 6: "jun", 7: "jul", 8: "avgust", 9: "septembar", 10: "oktobar", 11: "novembar", 12: "decembar" };
+const IN_MONTH = { 4: "aprilu", 5: "maju", 6: "junu", 7: "julu", 8: "avgustu", 9: "septembru", 10: "oktobru", 11: "novembru", 12: "decembru" };
+const OF_MONTH = { 4: "aprila", 5: "maja", 6: "juna", 7: "jula", 8: "avgusta", 9: "septembra", 10: "oktobra", 11: "novembra", 12: "decembra" };
+const SHORT = { 4: "apr", 5: "maj", 6: "jun", 7: "jul", 8: "avg", 9: "sep", 10: "okt", 11: "nov", 12: "dec" };
 const WORD = ["", "vrlo slaba", "slaba", "srednja", "dobra", "odlična"];
 const LIMITS = [20, 35, 50, 65];                       // same classes as the print maps
 const COAST = ["Bar", "Budva", "Herceg Novi", "Kotor", "Tivat", "Ulcinj"];
@@ -11,7 +11,7 @@ const CREDIT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023), ESA WorldCover
 const wide = () => innerWidth >= 800;
 const CREDIT_SHORT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023) i drugi | <a href="#izvori" id="creditlink"><b>Svi izvori</b></a>';
 const today = new Date().getMonth() + 1;
-let month = today >= 4 && today <= 9 ? today : 6;      // outside the season start with June
+let month = today >= 4 ? today : 6;                    // January-March: start with June
 let map, meta, places, sites, routes, muns, grid, roads, parks, hives, finds, marker, spot = null, town = null, ready = false;
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -47,7 +47,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.
 $("#month").addEventListener("input", e => setMonth(+e.target.value));
 
 // ---------- month
-const imageUrl = m => `data/m0${m}.png`;
+const imageUrl = m => `data2/m${String(m).padStart(2, "0")}.png`;
 function setMonth(m) {
   month = m;
   $("#month").value = m; $("#month").setAttribute("aria-valuetext", MONTH[m]); $("#mname").textContent = MONTH[m];
@@ -63,9 +63,9 @@ function valuesAt(lng, lat) {
   const cy = Math.floor((y1 - R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))) / meta.gridPx);
   if (cx < 0 || cy < 0 || cx >= meta.gridW || cy >= meta.gridH) return null;
   const px = k => { const i = ((cy + k * meta.gridH) * meta.gridW + cx) * 4; return [grid[i], grid[i + 1], grid[i + 2]]; };
-  const v = [...px(0), ...px(1)];
+  const v = [...px(0), ...px(1), ...px(2)];
   if (v[0] === 255) return null;
-  const [r, g, b] = px(2), bits = r | g << 8 | b << 16;
+  const [r, g, b] = px(3), bits = r | g << 8 | b << 16;
   return { v, species: meta.species.filter((_, i) => bits >> i & 1) };
 }
 function nearestPlace(lng, lat) {
@@ -101,7 +101,7 @@ function showSpot(s, focus) {
   if (!d) { card(`<h2>Ovdje nema podataka</h2><p>Dodirni mjesto na kopnu u Crnoj Gori.</p>`); return; }
   const c = d.v.map(cls), k = month - 4, top = Math.max(...d.v);
   const best = d.v.map((v, i) => [v, i + 4]).filter(([v]) => v >= 20 && v >= top * .85).map(([, m]) => MONTH[m]);
-  const blooms = x => x.a <= month && month <= x.b;
+  const blooms = x => x.a <= x.b ? x.a <= month && month <= x.b : month >= x.a || month <= x.b;
   const now = d.species.filter(blooms).sort((a, b) => b.v - a.v), other = d.species.filter(x => !blooms(x));
   history.replaceState(null, "", `#${s.lat.toFixed(4)},${s.lng.toFixed(4)},${month}`);
   card(`<h2>${s.site ? `Predloženo mjesto br. ${s.site.id}` : pl.km < .3 ? esc(pl.name) : `Kod mjesta ${esc(pl.name)}`}</h2>
@@ -109,8 +109,9 @@ function showSpot(s, focus) {
     <h3>Jačina paše u ${IN_MONTH[month]}: ${WORD[c[k]]}</h3>${bees(c[k])}
     <div class="months">${c.map((n, i) => `<button type="button" data-m="${i + 4}" class="${i === k ? "on" : ""}" aria-label="${MONTH[i + 4]}: ${n} od 5">${SHORT[i + 4]}<b>${n}</b></button>`).join("")}</div>
     <p>${best.length ? `<strong>Najbolji mjeseci:</strong> ${best.join(", ")}` : "Paša je ovdje vrlo slaba tokom cijele sezone."}</p>
+    ${month > 9 ? "<p>U ovo doba hladnoća i kiša često sprečavaju let pčela.</p>" : ""}
     <h3>Šta cvjeta u ${IN_MONTH[month]}, u krugu od 3 km (procjena)</h3>
-    ${now.length ? flowerList(now) : "<p>Nijedna od 20 praćenih biljaka.</p>"}
+    ${now.length ? flowerList(now) : "<p>Nijedna od 22 praćene biljaka.</p>"}
     ${other.length ? `<details><summary>U drugim mjesecima (${other.length})</summary>${flowerList(other)}</details>` : ""}
     ${mu ? `<p class="sub">Košnica u opštini: ${Number(mu.hives).toLocaleString("de-DE")} (popis 2024). U odnosu na pašu, to je ${pressure(mu.rel_pressure)}.</p>` : ""}
     <div class="row"><button type="button" class="main" id="share">Podijeli lokaciju</button><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat.toFixed(5)},${s.lng.toFixed(5)}" target="_blank" rel="noopener">Otvori u navigaciji</a></div>
@@ -153,7 +154,7 @@ const STATE = { mun: true };
 const LAYERS = [                                       // key, name, sign, colour, map layers
   ["Mjesta", [["town", "Gradovi", "dot", "#222", ["town", "towndot"]], ["village", "Sela", "dot small", "#222", ["village", "villagedot"]], ["hamlet", "Zaseoci", "dot small", "#777", ["hamlet", "hamletdot"]], ["quarter", "Gradska naselja", "dot small", "#6a51a3", ["quarter", "quarterdot"]], ["locality", "Lokaliteti", "dot small", "#a6761d", ["locality", "localitydot"]]]],
   ["Putevi", [["road1", "Auto-put", "line", "#08306b", ["road1", "road1c"]], ["road2", "Magistralni putevi", "line", "#cb181d", ["road2", "road2c"]], ["road3", "Regionalni putevi", "line", "#f16913", ["road3", "road3c"]], ["road4", "Lokalni putevi", "line thin", "#111"], ["road5", "Ulice i prilazni putevi", "line thin", "#737373"], ["road7", "Makadam i kolski putevi", "line dash", "#7f3b08"], ["rail", "Željeznica", "line dash", "#111"]]],
-  ["Pčelarstvo", [["sites", "Mjesta za pčelinjak", "dot", "#d7301f"], ["sites2", "Mjesta dobra samo u jednom mjesecu", "dot", "#fdae61"], ["route", "Selidba kroz sezonu", "line", "#762a83", ["route", "routecase", "stops"]], ["hives", "Broj košnica po opštinama", "", ""], ["finds", "Nalazi svih 20 biljaka (GBIF)", "dot", "#c51b7d"]]],
+  ["Pčelarstvo", [["sites", "Mjesta za pčelinjak", "dot", "#d7301f"], ["sites2", "Mjesta dobra samo u jednom mjesecu", "dot", "#fdae61"], ["route", "Selidba kroz sezonu", "line", "#762a83", ["route", "routecase", "stops"]], ["hives", "Broj košnica po opštinama", "", ""], ["finds", "Nalazi sve 22 biljke (GBIF)", "dot", "#c51b7d"]]],
   ["Vode i priroda", [["water", "Rijeke i jezera", "line", "#2b7bba", ["water2", "waterway2"]], ["springs", "Izvori, česme i bunari", "dot small", "#2b7bba"], ["parks", "Nacionalni parkovi", "line", "#8c510a", ["parks", "parksline", "parksname"]]]],
   ["Granice", [["mun", "Granice opština", "line thin", "#333"]]]
 ];
@@ -163,7 +164,7 @@ const FIVE = [["#004529", "odlična"], ["#238443", "dobra"], ["#78c679", "srednj
 const SURFACES = {
   forage: ["Jačina paše po mjesecu", FIVE],
   season: ["Paša za cijelu sezonu", FIVE],
-  best: ["Najbolji mjesec za pašu", [["#fde725", "april"], ["#7ad151", "maj"], ["#22a884", "jun"], ["#2a788e", "jul"], ["#414487", "avgust"]]],
+  best: ["Najbolji mjesec za pašu", [["#fde725", "april"], ["#90d743", "maj"], ["#35b779", "jun"], ["#21918c", "jul"], ["#31688e", "avgust"], ["#443983", "septembar"], ["#440154", "oktobar"]]],
   score: ["Pogodnost za pčelinjak", [["#225ea8", "odlična"], ["#41b6c4", "dobra"], ["#a1dab4", "srednja"], ["#ffffcc", "slaba"], ["#bdbdbd", "nije pogodno"]]],
   pressure: ["Košnice u odnosu na pašu", [["#b2182b", "mnogo više od prosjeka"], ["#f4a582", "više od prosjeka"], ["#f7f7f7", "oko prosjeka"], ["#92c5de", "manje od prosjeka"], ["#2166ac", "mnogo manje od prosjeka"]]],
   plant: ["Gdje raste biljka", [["#c51b7d", "vjerovatna u krugu od 3 km"], ["dot", "zabilježen nalaz (GBIF)"]]],
@@ -194,7 +195,7 @@ function setLayer(k, on) {
   STATE[k] = on; applyLayers();
   if (on && LAZY[k] && !loaded[k]) {                                     // bigger files are fetched only when asked for
     loaded[k] = true; toast("Učitavam…");
-    getJSON("data/" + LAZY[k]).then(d => { map.getSource(k).setData(CONVERT[k] ? CONVERT[k](d) : d); $("#toast")?.remove(); })
+    getJSON("data2/" + LAZY[k]).then(d => { map.getSource(k).setData(CONVERT[k] ? CONVERT[k](d) : d); $("#toast")?.remove(); })
       .catch(() => { loaded[k] = false; setLayer(k, false); toast("Podaci se nisu učitali. Provjeri internet."); });
   } else if (on && k === "sites") toast("Dodirni crvenu tačku za podatke o mjestu.");
 }
@@ -204,10 +205,10 @@ $("#troute").onclick = () => ready && setRoute(!STATE.route);
 function plantUrl() {                                                    // the 1 km cells where the chosen plant is likely
   const c = document.createElement("canvas"); c.width = meta.gridW; c.height = meta.gridH;
   const x = c.getContext("2d"), im = x.createImageData(c.width, c.height), n = meta.gridW * meta.gridH;
-  for (let i = 0; i < n; i++) { const j = (2 * n + i) * 4; if ((grid[j] | grid[j + 1] << 8 | grid[j + 2] << 16) >> plant & 1) im.data.set([197, 27, 125, 255], i * 4); }
+  for (let i = 0; i < n; i++) { const j = (3 * n + i) * 4; if ((grid[j] | grid[j + 1] << 8 | grid[j + 2] << 16) >> plant & 1) im.data.set([197, 27, 125, 255], i * 4); }
   x.putImageData(im, 0, 0); return c.toDataURL();
 }
-function surfaceUrl() { return surface === "forage" ? imageUrl(month) : surface === "plant" ? plantUrl() : `data/${surface}.png`; }
+function surfaceUrl() { return surface === "forage" ? imageUrl(month) : surface === "plant" ? plantUrl() : `data2/${surface}.png`; }
 function drawLegend() {
   const [t, list] = SURFACES[surface];
   $("#legendtitle").textContent = surface === "plant" && meta ? "Biljka: " + meta.species[plant].n : surface === "forage" ? "Jačina paše" : t;
@@ -258,14 +259,14 @@ function routeCard() {
   spot = null; marker?.remove();
   const name = t => t.startsWith("matično mjesto ") ? `kući (${t.slice(15)})` : t;
   let body = "";
-  const lines = town ? routes[town].legs.filter(l => l.m < 10) : [];
+  const lines = town ? routes[town].legs.filter(l => l.m < 13) : [];
   map.getSource("route").setData(collection(lines.map(l => feature("LineString", l.c))));
   map.getSource("stops").setData(collection(lines.flatMap(l => [l.c[0], l.c.at(-1)]).map(c => feature("Point", c))));
   if (town) {
     const r = routes[town];
     if (!r.legs.length) body = `<p>Za opštinu ${esc(town)} selidba se po procjeni ne isplati. Najbolje je ostati kod kuće.</p>`;
     else body = `<p>${COAST.includes(town) ? "Selidba se po procjeni isplati, ali je procjena za primorje nesigurna." : `Oko <strong>${r.g}% više paše</strong> nego kod kuće.`} Vožnja sa košnicama u sezoni: oko ${hm(Math.round(r.h * 60))}.</p>
-      <ol>${r.legs.map(l => `<li><strong>${l.m === 10 ? "Krajem septembra" : `Početkom ${OF_MONTH[l.m]}`}:</strong> ${esc(name(l.t))}${l.e ? `, ${l.e} m` : ""}. Vožnja ${l.km} km, oko ${hm(l.min)}.</li>`).join("")}</ol>
+      <ol>${r.legs.map(l => `<li><strong>${l.m === 13 ? "Krajem decembra" : `Početkom ${OF_MONTH[l.m]}`}:</strong> ${esc(name(l.t))}${l.e ? `, ${l.e} m` : ""}. Vožnja ${l.km} km, oko ${hm(l.min)}.</li>`).join("")}</ol>
       <p class="sub">„Kući“ znači najbolje mjesto do 15 km od grada. Prije selidbe provjeri da li na mjestu već ima pčelinjaka.</p>`;
     if (lines.length) { const b = new maplibregl.LngLatBounds(); lines.forEach(l => l.c.forEach(c => b.extend(c))); map.fitBounds(b, { padding: pad() }); }
   }
@@ -307,14 +308,14 @@ function loadGrid() {
       const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
       const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0); ok(x.getImageData(0, 0, im.width, im.height).data);
     };
-    im.onerror = bad; im.src = "data/grid.png";
+    im.onerror = bad; im.src = "data2/grid.png";
   });
 }
 async function start() {
-  const h = location.hash.match(/^#([\d.]+),([\d.]+)(?:,(\d))?/);
-  if (h && h[3] >= 4 && h[3] <= 9) month = +h[3];
+  const h = location.hash.match(/^#([\d.]+),([\d.]+)(?:,(\d+))?/);
+  if (h && h[3] >= 4 && h[3] <= 12) month = +h[3];
   setMonth(month);
-  [meta, places, sites, routes, muns, roads, parks, hives, finds, grid] = await Promise.all([...["meta.json", "places.json", "sites.json", "routes.json", "municipalities.geojson", "roads_main.geojson", "parks.geojson", "hives.json", "finds.json"].map(f => getJSON("data/" + f)), loadGrid()]);
+  [meta, places, sites, routes, muns, roads, parks, hives, finds, grid] = await Promise.all([...["meta.json", "places.json", "sites.json", "routes.json", "municipalities.geojson", "roads_main.geojson", "parks.geojson", "hives.json", "finds.json"].map(f => getJSON("data2/" + f)), loadGrid()]);
   map = new maplibregl.Map({
     container: "map", style: BLANK, bounds: [[18.4, 41.82], [20.4, 43.58]], fitBoundsOptions: { padding: wide() ? { top: 10, bottom: 10, left: 330, right: 395 } : { top: 56, bottom: 62, left: 8, right: 8 } },
     maxBounds: [[15, 39.5], [24, 45.5]], maxZoom: 17, dragRotate: false, pitchWithRotate: false, attributionControl: false,
