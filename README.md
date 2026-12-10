@@ -1,15 +1,74 @@
 # Honey Forage Map of Montenegro
 
-**Live map: https://bijesnivranac.github.io/honey-forage-map-montenegro/** (in Montenegrin)
+**Live map: https://bijesnivranac.github.io/honey-forage-map-montenegro/** (in Montenegrin, made for phones)
 
 Where and when honey bees find the best forage in Montenegro, month by month from April to December.
 
-![Print map of forage potential in Montenegro](output/phase7_A1_preview.png)
+[![The web map on a computer: forage strength in October, with proposed apiary sites](output/phase8/racunar.png)](https://bijesnivranac.github.io/honey-forage-map-montenegro/)
 
-All values are model estimates, not measurements. They cover 22 key plants; from October to December cold and rain often keep bees from flying.
+## Problem
 
-## Sources and licences
+Beekeepers decide each year where to place hives and when to move them, mostly from experience. Montenegro has 113,794 hives (Agricultural Census 2024) and very different conditions over short distances, from the coast to 2,500 m. This project puts flowering, habitat, terrain, roads and hive numbers on one map that a beekeeper can read on a phone.
 
-Main source: Beloica, J. i Medarević, M. (ur.) (2023). *Atlas medonosnih biljaka Crne Gore*. Ministarstvo poljoprivrede, šumarstva i vodoprivrede Crne Gore. Facts are cited; the Atlas itself is not included in this repository.
+## Key source: Atlas of Honey Plants of Montenegro
 
-The full list is in [SOURCES.md](SOURCES.md). The code is under the [MIT licence](LICENSE); the data stay under the licences of their sources. Derived data contain information from OpenStreetMap (© OpenStreetMap contributors, ODbL), and some GBIF records are CC BY-NC (non-commercial).
+> Beloica, J. i Medarević, M. (ur.) (2023). *Atlas medonosnih biljaka Crne Gore*. Ministarstvo poljoprivrede, šumarstva i vodoprivrede Crne Gore.
+
+The Atlas is the main expert source. It was used for the choice of the 22 key plants, their flowering months, their nectar and pollen value, and their habitats and altitude belts. Page numbers are in [species.csv](data/processed/species.csv). Only facts are cited: **no text or photographs from the Atlas were copied into this project**, and the Atlas itself is not in this repository.
+
+## Data
+
+| Data | Source | Licence / use |
+|---|---|---|
+| Plants and flowering | the Atlas, plus supplementary studies listed in [SOURCES.md](SOURCES.md) | facts cited |
+| Land cover | © ESA WorldCover project 2021, contains modified Copernicus Sentinel data | CC BY 4.0 |
+| Forest type | Copernicus Global Land Service, LC100 2019 | CC BY 4.0 |
+| Elevation, slope, aspect | Copernicus DEM GLO-30, © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the European Union and ESA | Copernicus DEM licence |
+| Plant records (1,239) | GBIF.org | CC BY 4.0 / CC BY-NC 4.0, by record |
+| Start of season (check) | Copernicus HR-VPP | free and open |
+| Roads, places, water, borders | © OpenStreetMap contributors | ODbL 1.0 |
+| Hives by municipality | MONSTAT, Agricultural Census 2024 | source cited |
+| Background of the web map | OpenFreeMap, © OpenMapTiles | attribution on the map |
+
+The complete list, with links, is in [SOURCES.md](SOURCES.md).
+
+## Methods
+
+All analysis runs on one 30 m grid (EPSG:32634). The scripts are in [scripts/](scripts), numbered in order.
+
+1. **Forage potential.** Each plant gets a suitability from land cover, altitude, aspect, steepness and region. Suitabilities are weighted by nectar and pollen value and an assumed abundance, then summed to a score of 0–100.
+2. **Calendar.** Flowering months from the Atlas, with flowering later by 3 days per 100 m of altitude (an assumption), give a map for each month. One scale is used for all months.
+3. **Apiary sites.** Forage within 3 km (50%), road (15%), water (15%), shelter from the cold north wind (10%) and gentle slope (10%). Unsuitable land is excluded, partly by the distances in the national rulebook.
+4. **Migration.** Dynamic programming finds the best site for each month, for each municipality, with driving times on the OpenStreetMap network.
+5. **Forage pressure.** Hives per municipality against available forage.
+
+## Results
+
+![Forage strength by month, April to December](output/phase3_calendar_preview.png)
+
+- **Forage moves.** It is strongest in the southern lowlands in May, in the mountains in July and on the coast in October. Good or excellent forage covers 4% of the land in May, 30% in July and 17% in September.
+- **94 apiary sites** are proposed: 40 for the whole season and 54 for a single month.
+- **Moving hives pays off in 24 of 25 municipalities**, with a median gain of 65% more modelled forage than staying at home.
+- **Hives do not follow forage.** Relative to forage, Tivat, Podgorica and Budva have more than twice the national average; Žabljak, Plužine and Kolašin have less than a third of it.
+- **Check against GBIF:** for the 16 plants with at least 20 usable records, the median AUC against random land is 0.74 (0.47 to 0.96). It is weak for common meadow plants, and the rules were tuned with the same records, so this is not an independent test.
+
+Print maps: [A1 main map](docs/download/medonosna_karta_A1.pdf) and [A4 monthly atlas](docs/download/mjesecni_atlas_A4.pdf).
+
+## Limitations
+
+- These are model estimates, not measurements. Nectar flow changes from year to year.
+- Land cover is estimated from satellite images. Plant weights, abundance and site weights are expert estimates.
+- Only 22 plants are counted. From October to December, cold and rain often keep bees from flying.
+- Existing apiaries, land ownership and forage across the border are not included.
+
+## How it was made
+
+Made by [bijesniVranac](https://github.com/bijesniVranac) together with Claude, which ran QGIS 3.44 through the QGIS MCP server and wrote the Python scripts and the web app (MapLibre GL JS).
+
+## Credits and licences
+
+Code: [MIT licence](LICENSE). Data stay under the licences of their sources; derived data contain information from OpenStreetMap (ODbL), and some GBIF records are for non-commercial use only.
+
+## Kratko na crnogorskom
+
+Medonosna karta Crne Gore pokazuje gdje je i kada najbolja pčelinja paša, od aprila do decembra. Dodirni mjesto na [karti](https://bijesnivranac.github.io/honey-forage-map-montenegro/) i vidjećeš koliko je jaka paša i šta cvjeta u krugu od 3 km. Karta predlaže i mjesta za pčelinjak i selidbu košnica kroz sezonu. Glavni izvor je Atlas medonosnih biljaka Crne Gore (2023). Sve je procjena, a ne mjerenje.
