@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 170" width="216mm" height="170mm" font-family="Arial">
+<rect x="160" y="0" width="14" height="170" fill="#fee0b6"/>
+<text x="111.0" y="6.5" font-size="5.2" text-anchor="middle" fill="#222222" font-weight="normal">mar</text>
+<text x="125.0" y="6.5" font-size="5.2" text-anchor="middle" fill="#222222" font-weight="normal">apr</text>
+<text x="139.0" y="6.5" font-size="5.2" text-anchor="middle" fill="#222222" font-weight="normal">maj</text>
+<text x="153.0" y="6.5" font-size="5.2" text-anchor="middle" fill="#222222" font-weight="normal">jun</text>
+<text x="167.0" y="6.5" font-size="5.2" text-anchor="middle" fill="#222222" font-weight="bold">jul</text>
+<text x="181.0" y="6.5" font-size="5.2" text-anchor="middle" fill="#222222" font-weight="normal">avg</text>
+<text x="195.0" y="6.5" font-size="5.2" text-anchor="middle" fill="#222222" font-weight="normal">sep</text>
+<text x="209.0" y="6.5" font-size="5.2" text-anchor="middle" fill="#222222" font-weight="normal">okt</text>
+<line x1="0" y1="10" x2="216" y2="10" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="15.7" font-size="5.2" fill="#999999" font-weight="normal">iva</text>
+<text x="46" y="15.7" font-size="5" fill="#999999" font-style="italic">Salix caprea</text>
+<rect x="104" y="11.8" width="42" height="4.4" fill="#cccccc"/>
+<line x1="0" y1="18" x2="216" y2="18" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="23.7" font-size="5.2" fill="#999999" font-weight="normal">trnjina</text>
+<text x="46" y="23.7" font-size="5" fill="#999999" font-style="italic">Prunus spinosa</text>
+<rect x="118" y="19.8" width="28" height="4.4" fill="#cccccc"/>
+<line x1="0" y1="26" x2="216" y2="26" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="31.7" font-size="5.2" fill="#999999" font-weight="normal">gorski javor</text>
+<text x="46" y="31.7" font-size="5" fill="#999999" font-style="italic">Acer pseudoplatanus</text>
+<rect x="118" y="27.8" width="42" height="4.4" fill="#cccccc"/>
+<line x1="0" y1="34" x2="216" y2="34" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="39.7" font-size="5.2" fill="#999999" font-weight="normal">slatkogora</text>
+<text x="46" y="39.7" font-size="5" fill="#999999" font-style="italic">Frangula rupestris</text>
+<rect x="132" y="35.8" width="14" height="4.4" fill="#cccccc"/>
+<line x1="0" y1="42" x2="216" y2="42" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="47.7" font-size="5.2" fill="#999999" font-weight="normal">drača</text>
+<text x="46" y="47.7" font-size="5" fill="#999999" font-style="italic">Paliurus spina-christi</text>
+<rect x="132" y="43.8" width="28" height="4.4" fill="#cccccc"/>
+<line x1="0" y1="50" x2="216" y2="50" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="55.7" font-size="5.2" fill="#999999" font-weight="normal">malina</text>
+<text x="46" y="55.7" font-size="5" fill="#999999" font-style="italic">Rubus idaeus</text>
+<rect x="132" y="51.8" width="28" height="4.4" fill="#cccccc"/>
+<line x1="0" y1="58" x2="216" y2="58" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="63.7" font-size="5.2" fill="#999999" font-weight="normal">žalfija</text>
+<text x="46" y="63.7" font-size="5" fill="#999999" font-style="italic">Salvia officinalis</text>
+<rect x="132" y="59.8" width="28" height="4.4" fill="#cccccc"/>
+<line x1="0" y1="66" x2="216" y2="66" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="71.7" font-size="5.2" fill="#222222" font-weight="bold">modro lasinje</text>
+<text x="46" y="71.7" font-size="5" fill="#222222" font-style="italic">Moltkia petraea</text>
+<rect x="132" y="67.8" width="42" height="4.4" fill="#b35806"/>
+<line x1="0" y1="74" x2="216" y2="74" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="79.7" font-size="5.2" fill="#222222" font-weight="bold">kupina</text>
+<text x="46" y="79.7" font-size="5" fill="#222222" font-style="italic">Rubus ulmifolius</text>
+<rect x="132" y="75.8" width="42" height="4.4" fill="#b35806"/>
+<line x1="0" y1="82" x2="216" y2="82" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="87.7" font-size="5.2" fill="#222222" font-weight="bold">borovnica</text>
+<text x="46" y="87.7" font-size="5" fill="#222222" font-style="italic">Vaccinium myrtillus</text>
+<rect x="132" y="83.8" width="42" height="4.4" fill="#b35806"/>
+<line x1="0" y1="90" x2="216" y2="90" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="95.7" font-size="5.2" fill="#222222" font-weight="bold">majčina dušica</text>
+<text x="46" y="95.7" font-size="5" fill="#222222" font-style="italic">Thymus pulegioides</text>
+<rect x="132" y="91.8" width="56" height="4.4" fill="#b35806"/>
+<line x1="0" y1="98" x2="216" y2="98" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="103.7" font-size="5.2" fill="#222222" font-weight="bold">zvjezdan</text>
+<text x="46" y="103.7" font-size="5" fill="#222222" font-style="italic">Lotus corniculatus</text>
+<rect x="132" y="99.8" width="70" height="4.4" fill="#b35806"/>
+<line x1="0" y1="106" x2="216" y2="106" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="111.7" font-size="5.2" fill="#222222" font-weight="bold">bijela djetelina</text>
+<text x="46" y="111.7" font-size="5" fill="#222222" font-style="italic">Trifolium repens</text>
+<rect x="132" y="107.8" width="70" height="4.4" fill="#b35806"/>
+<line x1="0" y1="114" x2="216" y2="114" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="119.7" font-size="5.2" fill="#222222" font-weight="bold">pitomi kesten</text>
+<text x="46" y="119.7" font-size="5" fill="#222222" font-style="italic">Castanea sativa</text>
+<rect x="146" y="115.8" width="28" height="4.4" fill="#b35806"/>
+<line x1="0" y1="122" x2="216" y2="122" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="127.7" font-size="5.2" fill="#222222" font-weight="bold">lipa</text>
+<text x="46" y="127.7" font-size="5" fill="#222222" font-style="italic">Tilia cordata</text>
+<rect x="146" y="123.8" width="28" height="4.4" fill="#b35806"/>
+<line x1="0" y1="130" x2="216" y2="130" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="135.7" font-size="5.2" fill="#222222" font-weight="bold">ćiprovina</text>
+<text x="46" y="135.7" font-size="5" fill="#222222" font-style="italic">Epilobium angustifolium</text>
+<rect x="146" y="131.8" width="42" height="4.4" fill="#b35806"/>
+<line x1="0" y1="138" x2="216" y2="138" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="143.7" font-size="5.2" fill="#222222" font-weight="bold">vranilovka</text>
+<text x="46" y="143.7" font-size="5" fill="#222222" font-style="italic">Origanum vulgare</text>
+<rect x="146" y="139.8" width="56" height="4.4" fill="#b35806"/>
+<line x1="0" y1="146" x2="216" y2="146" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="151.7" font-size="5.2" fill="#222222" font-weight="bold">jela (medljika)</text>
+<text x="46" y="151.7" font-size="5" fill="#222222" font-style="italic">Abies alba</text>
+<rect x="160" y="147.8" width="42" height="4.4" fill="#b35806"/>
+<line x1="0" y1="154" x2="216" y2="154" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="159.7" font-size="5.2" fill="#222222" font-weight="bold">vrijesak</text>
+<text x="46" y="159.7" font-size="5" fill="#222222" font-style="italic">Satureja montana</text>
+<rect x="160" y="155.8" width="56" height="4.4" fill="#b35806"/>
+<line x1="0" y1="162" x2="216" y2="162" stroke="#dddddd" stroke-width="0.25"/>
+<text x="0" y="167.7" font-size="5.2" fill="#999999" font-weight="normal">vrijesak</text>
+<text x="46" y="167.7" font-size="5" fill="#999999" font-style="italic">Satureja subspicata</text>
+<rect x="174" y="163.8" width="42" height="4.4" fill="#cccccc"/>
+</svg>

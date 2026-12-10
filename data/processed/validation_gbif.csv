@@ -1,0 +1,21 @@
+﻿latin_name,value,abundance,n_gbif,altitude_basis,pct_points_suitable,pct_land_suitable,auc_vs_land,auc_vs_other_records
+Salvia officinalis,0.78,1.0,67,GBIF,96,30,0.83,0.71
+Paliurus spina-christi,1.0,1.0,192,Atlas+GBIF,99,33,0.9,0.84
+Castanea sativa,1.0,0.5,18,Atlas,94,23,0.93,0.84
+Satureja montana,0.78,1.0,61,Atlas+GBIF,82,39,0.72,0.65
+Satureja subspicata,0.78,0.7,11,Atlas+GBIF,73,38,0.74,0.69
+Moltkia petraea,0.89,0.5,40,GBIF,98,63,0.85,0.84
+Frangula rupestris,0.89,0.5,39,"Atlas upper limit, GBIF lower limit",100,90,0.72,0.64
+Prunus spinosa,1.0,0.7,27,Atlas,96,78,0.62,0.53
+Salix caprea,1.0,0.5,8,Atlas+GBIF,62,71,0.4,0.64
+Acer pseudoplatanus,0.89,0.5,34,GBIF,65,42,0.64,0.76
+Rubus ulmifolius,1.0,1.0,25,GBIF,100,31,0.86,0.7
+Rubus idaeus,1.0,0.5,17,GBIF (n=17),88,42,0.82,0.86
+Tilia cordata,0.89,0.4,1,Atlas,100,51,0.67,0.88
+Trifolium repens,0.89,1.0,21,GBIF,57,73,0.47,0.55
+Lotus corniculatus,0.78,1.0,25,GBIF,84,73,0.53,0.64
+Thymus pulegioides,0.89,1.0,6,GBIF (n=6),67,64,0.52,0.65
+Origanum vulgare,0.89,0.7,35,Atlas+GBIF,69,75,0.47,0.62
+Epilobium angustifolium,1.0,0.5,91,GBIF,65,47,0.61,0.68
+Vaccinium myrtillus,0.78,1.0,100,GBIF,95,45,0.81,0.89
+Abies alba,0.78,1.0,29,Atlas,72,34,0.75,0.8

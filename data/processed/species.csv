@@ -1,0 +1,21 @@
+﻿latin_name,local_name,family,flowering_start,flowering_end,nectar_value,pollen_value,honeydew,habitat,altitude_min,altitude_max,region,notes,atlas_page
+Salvia officinalis,žalfija (pelin),Lamiaceae,maj,jun,3,1,ne,sunny limestone rocky pasture,,,primorje/središnji,"species page says May-June, table May-July; region: our estimate",184-185; 249
+Paliurus spina-christi,drača,Rhamnaceae,maj,jun,3,3,ne,"maquis and pseudomaquis, degraded hornbeam woodland",0,1500,primorje/središnji,"CONFLICT: species page says May only, table May-August; 1500 m only on south slopes",136-137; 245
+Castanea sativa,pitomi kesten,Fagaceae,jun,jul,3,3,da,deciduous forest on acid soils,0,1000,primorje/središnji,"mostly below 550 m; Boka Kotorska and Skadar Lake; species page says June-July, table June",46-47; 235
+Satureja montana,vrijesak,Lamiaceae,jul,oktobar,3,1,ne,"warm dry rocky pasture, scree, limestone",0,1200,primorje/središnji,region: our estimate,190-191; 250
+Satureja subspicata,vrijesak (S. subspicata),Lamiaceae,avgust,oktobar,3,1,ne,"exposed ridges, dry meadows, rocky ground",0,1200,primorje/središnji,region: our estimate,192-193; 250
+Moltkia petraea,modro lasinje,Boraginaceae,maj,jul,3,2,ne,"limestone cliffs, rock crevices, scree",,,primorje/središnji/sjever,"Balkan endemic; coast, Cijevna and Piva canyons",126-127; 244
+Frangula rupestris,slatkogora (slatkobrst),Rhamnaceae,maj,maj,3,2,ne,"karst scrub, limestone rock, oak to lower beech belt",400,1500,središnji/sjever,Atlas also gives 2000 m in brackets,98-99; 239
+Prunus spinosa,trnjina,Rosaceae,april,maj,3,3,da,"scrub, hedges, abandoned pasture, forest edge",0,1600,primorje/središnji/sjever,region: our estimate,160-161; 247
+Salix caprea,iva,Salicaceae,mart,maj,3,3,ne,"clearings, forest edge, moist open sites",0,1700,središnji/sjever,"species page says March-May, table (March) April-May",178-179; 249
+Acer pseudoplatanus,gorski javor,Sapindaceae,april,jun,3,2,da,"mixed beech and fir forest, montane to subalpine belt",,,sjever,region: our estimate,32-33; 232
+Rubus ulmifolius,kupina,Rosaceae,maj,jul,3,3,ne,"forest edge, clearings, roadsides",,,primorje/središnji/sjever,"genus page says May-June, table May-July; region: our estimate",166; 249
+Rubus idaeus,malina,Rosaceae,maj,jun,3,3,ne,"clearings, burnt areas, forest roads, montane to subalpine belt",,,sjever,orchards at 400-800 m; region: our estimate,172-173; 248
+Tilia cordata,lipa,Malvaceae,jun,jul,3,2,da,"mixed broadleaf forest, settlements",0,1200,središnji/sjever,region: our estimate,206-207; 252
+Trifolium repens,bijela djetelina,Fabaceae,maj,septembar,3,2,ne,mesophilous meadow and pasture,,,središnji/sjever,lowland to subalpine; region: our estimate,218-219; 253
+Lotus corniculatus,zvjezdan,Fabaceae,maj,septembar,3,1,ne,dry to mesic meadow and pasture,,,središnji/sjever,lowland to mountain; region: our estimate,112-113; 243
+Thymus pulegioides,majčina dušica,Lamiaceae,maj,avgust,3,2,ne,open sunny grassland and rocky ground,,,središnji/sjever,habitat from genus page; region: our estimate,204; 252
+Origanum vulgare,vranilovka,Lamiaceae,jun,septembar,3,2,ne,"dry meadow, open woodland, forest edge",0,1300,središnji/sjever,"species page says June-September, table July-September; region: our estimate",132-133; 245
+Epilobium angustifolium,ćiprovina,Onagraceae,jun,avgust,3,3,ne,"forest clearings, burnt areas, scree",,,sjever,lowland to high mountain; region: our estimate,84-85; 238
+Vaccinium myrtillus,borovnica,Ericaceae,maj,jul,3,1,ne,"acid coniferous and mixed forest, subalpine heath",,,sjever,region: our estimate,220-221; 253
+Abies alba,jela (medljika),Pinaceae,jul,septembar,/,1,da,fir and mixed fir-beech-spruce forest,800,1500,sjever,"honeydew July-September, not nectar; Atlas also gives 1800 m in brackets",22-23; 232

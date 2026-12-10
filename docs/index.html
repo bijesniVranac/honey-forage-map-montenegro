@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="sr-Latn-ME">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Medonosna karta Crne Gore</title>
+<meta name="description" content="Gdje je i kada najbolja pčelinja paša u Crnoj Gori, od aprila do septembra.">
+<meta name="theme-color" content="#12402f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐝</text></svg>">
+<link rel="stylesheet" href="lib/maplibre-gl.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Medonosna karta Crne Gore</h1>
+  <nav aria-label="Glavni meni">
+    <button type="button" data-open="help">Kako se koristi</button>
+    <button type="button" data-open="about">O projektu i izvori</button>
+  </nav>
+</header>
+<main>
+  <div id="map" aria-label="Karta jačine pčelinje paše u Crnoj Gori. Dodirni mjesto za podatke."></div>
+
+  <div id="actions">
+    <button type="button" id="locate"><span aria-hidden="true">📍</span> Moja lokacija</button>
+    <button type="button" id="find"><span aria-hidden="true">🔍</span> Pronađi mjesto</button>
+  </div>
+
+  <details id="legend" open>
+    <summary>Jačina paše</summary>
+    <ul id="legendlist"></ul>
+    <button type="button" class="link" data-open="about">Svi izvori podataka</button>
+  </details>
+
+  <section id="bottom" aria-label="Izbor mjeseca i slojeva">
+    <div id="toggles">
+      <button type="button" id="tsites" aria-pressed="false">Mjesta za pčelinjak</button>
+      <button type="button" id="troute" aria-pressed="false">Selidba</button>
+    </div>
+    <label for="month"><span aria-hidden="true">📅</span> Izaberi mjesec: <strong id="mname"></strong></label>
+    <input type="range" id="month" min="4" max="9" step="1">
+    <div id="mlabels"></div>
+  </section>
+
+  <section id="card" hidden tabindex="-1" aria-label="Podaci o mjestu"></section>
+</main>
+
+<dialog id="search" aria-label="Pronađi mjesto">
+  <button type="button" class="close" aria-label="Zatvori">✕</button>
+  <h2>Pronađi mjesto</h2>
+  <label for="q">Upiši naziv grada, sela ili zaseoka</label>
+  <input id="q" type="search" autocomplete="off" placeholder="npr. Velimlje">
+  <ul id="results"></ul>
+</dialog>
+
+<dialog id="help" aria-label="Kako se koristi">
+  <button type="button" class="close" aria-label="Zatvori">✕</button>
+  <h2>Kako se koristi</h2>
+  <ol class="steps">
+    <li>
+      <svg viewBox="0 0 120 70" role="img" aria-label="Klizač za izbor mjeseca"><rect x="2" y="2" width="116" height="66" rx="8" fill="#eef3ea"/><line x1="18" y1="32" x2="102" y2="32" stroke="#12402f" stroke-width="4" stroke-linecap="round"/><circle cx="68" cy="32" r="10" fill="#f2a900" stroke="#12402f" stroke-width="2"/><text x="18" y="57" font-size="10">apr</text><text x="62" y="57" font-size="10" font-weight="bold">jul</text><text x="90" y="57" font-size="10">sep</text></svg>
+      <div><h3>1. Izaberi mjesec</h3><p>Pomjeri klizač na dnu. Karta odmah pokazuje pašu za taj mjesec. Što je zelena tamnija, paša je jača.</p></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 120 70" role="img" aria-label="Dodir prsta na karti"><rect x="2" y="2" width="116" height="66" rx="8" fill="#78c679"/><path d="M2 40 Q40 20 70 36 T118 28 V60 a8 8 0 0 1-8 8 H10 a8 8 0 0 1-8-8Z" fill="#238443"/><circle cx="64" cy="30" r="14" fill="none" stroke="#fff" stroke-width="3"/><circle cx="64" cy="30" r="6" fill="#f2a900" stroke="#12402f" stroke-width="2"/></svg>
+      <div><h3>2. Dodirni mjesto</h3><p>Dodirni kartu, ili pritisni „Moja lokacija“ ili „Pronađi mjesto“.</p></div>
+    </li>
+    <li>
+      <svg viewBox="0 0 120 70" role="img" aria-label="Kartica sa pčelicama"><rect x="2" y="2" width="116" height="66" rx="8" fill="#fff" stroke="#12402f" stroke-width="2"/><text x="12" y="30" font-size="17">🐝🐝🐝🐝</text><rect x="12" y="42" width="80" height="5" rx="2" fill="#cdd8cc"/><rect x="12" y="53" width="60" height="5" rx="2" fill="#cdd8cc"/></svg>
+      <div><h3>3. Pogledaj šta cvjeta</h3><p>Pet pčelica znači odličnu pašu, jedna vrlo slabu. Ispod piše šta cvjeta u krugu od 3 km i koji su mjeseci najbolji.</p></div>
+    </li>
+  </ol>
+  <p>Dugme <strong>Mjesta za pčelinjak</strong> pokazuje 40 predloženih mjesta. Dugme <strong>Selidba</strong> pokazuje kuda seliti košnice kroz sezonu.</p>
+</dialog>
+
+<dialog id="about" aria-label="O projektu i izvori">
+  <button type="button" class="close" aria-label="Zatvori">✕</button>
+  <h2>O projektu</h2>
+  <p>Karta pokazuje gdje pčele mogu naći hranu i u kom mjesecu. Za 20 važnih medonosnih biljaka provjerili smo gdje rastu i kada cvjetaju, pa smo to spojili sa kartom šuma i livada, visinom i nagibom terena. Svako mjesto dobija ocjenu prema paši u krugu od 3 km.</p>
+  <h3>Šta treba znati</h3>
+  <ul>
+    <li>Ovo je procjena, a ne mjerenje. Medenje se mijenja iz godine u godinu.</li>
+    <li>Paša na primorju i u jesen je vjerovatno potcijenjena, jer neke biljke (na primjer maginja i bršljan) nisu uključene.</li>
+    <li>U planini cvjetanje kasni. Računali smo tri dana na svakih 100 metara visine, što je naša pretpostavka.</li>
+    <li>Uz granicu ne znamo kakva je paša sa druge strane.</li>
+    <li>Predložena mjesta provjeri na terenu: vlasništvo, postojeći pčelinjaci i pravila nacionalnih parkova nisu provjereni.</li>
+  </ul>
+  <h3>Karte za štampu (PDF)</h3>
+  <p class="dl"><a href="download/medonosna_karta_A1.pdf" download>Glavna karta A1 <span data-size></span></a><a href="download/mjesecni_atlas_A4.pdf" download>Mjesečne karte A4 <span data-size></span></a></p>
+  <h2 id="izvori">Svi izvori podataka</h2>
+  <div id="sources"></div>
+  <h3>Autor i kontakt</h3>
+  <p><a href="https://github.com/bijesniVranac" target="_blank" rel="noopener">bijesniVranac (GitHub)</a></p>
+</dialog>
+
+<noscript><p style="padding:1rem">Za kartu je potreban uključen JavaScript.</p></noscript>
+<script src="lib/maplibre-gl.js"></script>
+<script src="sources.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

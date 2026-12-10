@@ -1,0 +1,249 @@
+"use strict";
+const $ = s => document.querySelector(s);
+const MONTH = { 3: "mart", 4: "april", 5: "maj", 6: "jun", 7: "jul", 8: "avgust", 9: "septembar", 10: "oktobar" };
+const IN_MONTH = { 4: "aprilu", 5: "maju", 6: "junu", 7: "julu", 8: "avgustu", 9: "septembru" };
+const OF_MONTH = { 4: "aprila", 5: "maja", 6: "juna", 7: "jula", 8: "avgusta", 9: "septembra" };
+const SHORT = { 4: "apr", 5: "maj", 6: "jun", 7: "jul", 8: "avg", 9: "sep" };
+const WORD = ["", "vrlo slaba", "slaba", "srednja", "dobra", "odlična"];
+const COLOR = ["", "#ffffd4", "#d9f0a3", "#78c679", "#238443", "#004529"];
+const LIMITS = [20, 35, 50, 65];                       // same classes as the print maps
+const COAST = ["Bar", "Budva", "Herceg Novi", "Kotor", "Tivat", "Ulcinj"];
+const CREDIT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023), ESA WorldCover, Copernicus, CGLS, GBIF, OpenStreetMap, MONSTAT | <a href="#izvori" id="creditlink">Svi izvori</a>';
+const wide = () => innerWidth >= 800;
+const CREDIT_SHORT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023) i drugi | <a href="#izvori" id="creditlink"><b>Svi izvori</b></a>';
+const today = new Date().getMonth() + 1;
+let month = today >= 4 && today <= 9 ? today : 6;      // outside the season start with June
+let map, meta, places, sites, routes, muns, grid, marker, spot = null, town = null, ready = false;
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const plain = s => s.toLowerCase().replace(/đ/g, "dj").normalize("NFD").replace(/[̀-ͯ]/g, "");
+const cls = v => LIMITS.filter(l => v >= l).length + 1;
+const bees = n => `<span class="bees" role="img" aria-label="${n} od 5 pčelica">${[1, 2, 3, 4, 5].map(i => `<span class="${i > n ? "off" : ""}" aria-hidden="true">🐝</span>`).join("")}</span>`;
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw Error(u); return r.json(); });
+function toast(t) {
+  $("#toast")?.remove();
+  const d = document.createElement("div"); d.id = "toast"; d.role = "status"; d.textContent = t;
+  document.body.append(d); setTimeout(() => d.remove(), 4000);
+}
+
+// ---------- fixed parts of the page
+$("#legendlist").innerHTML = [5, 4, 3, 2, 1].map(i => `<li><i style="background:${COLOR[i]}"></i>${WORD[i]}</li>`).join("");
+if (!wide()) $("#legend").open = false;
+$("#mlabels").innerHTML = Object.keys(SHORT).map(m => `<button type="button" data-m="${m}" aria-label="${MONTH[m]}">${SHORT[m]}</button>`).join("");
+$("#sources").innerHTML = SOURCES.map(([h, list]) => `<h3>${h}</h3><ul>${list.map(([t, d, u]) =>
+  `<li><strong>${u ? `<a href="${u}" target="_blank" rel="noopener">${esc(t)}</a>` : esc(t)}</strong><br>${esc(d)}</li>`).join("")}</ul>`).join("");
+document.querySelectorAll("[data-size]").forEach(s => fetch(s.closest("a").href, { method: "HEAD" }).then(r => {
+  const b = +r.headers.get("content-length"); if (r.ok && b) s.textContent = `(${Math.max(1, Math.round(b / 1e6))} MB)`;
+}).catch(() => {}));
+
+document.addEventListener("click", e => {
+  const t = e.target, o = t.closest("[data-open]"), m = t.closest("[data-m]");
+  if (o) { const d = $("#" + o.dataset.open); d.showModal(); d.scrollTop = 0; if (o.textContent.includes("Svi izvori")) $("#izvori").scrollIntoView(); }
+  if (t.id === "creditlink") { e.preventDefault(); $("#about").showModal(); $("#izvori").scrollIntoView(); }
+  if (t.matches("dialog .close")) t.closest("dialog").close();
+  if (t.matches("#card .close")) closeCard();
+  if (t.tagName === "DIALOG") t.close();
+  if (m) setMonth(+m.dataset.m);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) closeCard(); });
+$("#month").addEventListener("input", e => setMonth(+e.target.value));
+
+// ---------- month
+const imageUrl = m => `data/m0${m}.png`;
+function setMonth(m) {
+  month = m;
+  $("#month").value = m; $("#month").setAttribute("aria-valuetext", MONTH[m]); $("#mname").textContent = MONTH[m];
+  document.querySelectorAll("#mlabels button").forEach(b => b.classList.toggle("on", +b.dataset.m === m));
+  if (ready) map.getSource("forage").updateImage({ url: imageUrl(m) });
+  if (spot && !$("#card").hidden) showSpot(spot);
+}
+
+// ---------- values under a point, read from a small grid picture (1 km cells)
+function valuesAt(lng, lat) {
+  const [x0, , , y1] = meta.bounds3857, R = 6378137;
+  const cx = Math.floor((R * lng * Math.PI / 180 - x0) / meta.gridPx);
+  const cy = Math.floor((y1 - R * Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360))) / meta.gridPx);
+  if (cx < 0 || cy < 0 || cx >= meta.gridW || cy >= meta.gridH) return null;
+  const px = k => { const i = ((cy + k * meta.gridH) * meta.gridW + cx) * 4; return [grid[i], grid[i + 1], grid[i + 2]]; };
+  const v = [...px(0), ...px(1)];
+  if (v[0] === 255) return null;
+  const [r, g, b] = px(2), bits = r | g << 8 | b << 16;
+  return { v, species: meta.species.filter((_, i) => bits >> i & 1) };
+}
+function nearestPlace(lng, lat) {
+  let best = null, bd = 1e9; const k = Math.cos(lat * Math.PI / 180);
+  for (const p of places.p) { const d = ((p[2] - lng) * k) ** 2 + (p[3] - lat) ** 2; if (d < bd) { bd = d; best = p; } }
+  return { name: best[0], town: places.m[best[1]], km: Math.sqrt(bd) * 111.2 };
+}
+function inRing(x, y, ring) {
+  let c = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [a, b] = ring[i], [d, e] = ring[j];
+    if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c;
+  }
+  return c;
+}
+const municipalityAt = (x, y) => muns.features.find(f => (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates)
+  .some(p => inRing(x, y, p[0]) && !p.slice(1).some(h => inRing(x, y, h))))?.properties;
+const period = s => s.a === s.b ? MONTH[s.a] : `${MONTH[s.a]} – ${MONTH[s.b]}`;
+const flowerList = l => `<ul class="flowers">${l.map(s => `<li><span>${esc(s.n)} <em lang="la" class="sub">${esc(s.l)}</em></span><span>${period(s)}</span></li>`).join("")}</ul>`;
+const pressure = r => r >= 2 ? "mnogo više nego u prosjeku" : r >= 1.25 ? "više nego u prosjeku" : r >= .8 ? "oko prosjeka" : r >= .5 ? "manje nego u prosjeku" : "mnogo manje nego u prosjeku";
+
+// ---------- card
+function closeCard() {
+  $("#card").hidden = true; spot = null; marker?.remove();
+  history.replaceState(null, "", location.pathname + location.search);
+}
+function card(html) { const c = $("#card"); c.innerHTML = `<button type="button" class="close" aria-label="Zatvori">✕</button>${html}`; c.hidden = false; }
+function showSpot(s, focus) {
+  const keep = spot === s ? $("#card").scrollTop : 0;
+  spot = s;
+  const d = valuesAt(s.lng, s.lat), pl = nearestPlace(s.lng, s.lat), mu = municipalityAt(s.lng, s.lat);
+  marker?.remove(); marker = new maplibregl.Marker({ color: "#b3261e" }).setLngLat([s.lng, s.lat]).addTo(map);
+  if (!d) { card(`<h2>Ovdje nema podataka</h2><p>Dodirni mjesto na kopnu u Crnoj Gori.</p>`); return; }
+  const c = d.v.map(cls), k = month - 4, top = Math.max(...d.v);
+  const best = d.v.map((v, i) => [v, i + 4]).filter(([v]) => v >= 20 && v >= top * .85).map(([, m]) => MONTH[m]);
+  const blooms = x => x.a <= month && month <= x.b;
+  const now = d.species.filter(blooms).sort((a, b) => b.v - a.v), other = d.species.filter(x => !blooms(x));
+  history.replaceState(null, "", `#${s.lat.toFixed(4)},${s.lng.toFixed(4)},${month}`);
+  card(`<h2>${s.site ? `Predloženo mjesto br. ${s.site.id}` : pl.km < .3 ? esc(pl.name) : `Kod mjesta ${esc(pl.name)}`}</h2>
+    <p class="sub">${s.site ? `kod mjesta ${esc(s.site.p)}, ${s.site.e} m, ` : ""}opština ${esc(mu ? mu.name : pl.town)}</p>
+    <h3>Jačina paše u ${IN_MONTH[month]}: ${WORD[c[k]]}</h3>${bees(c[k])}
+    <div class="months">${c.map((n, i) => `<button type="button" data-m="${i + 4}" class="${i === k ? "on" : ""}" aria-label="${MONTH[i + 4]}: ${n} od 5">${SHORT[i + 4]}<b>${n}</b></button>`).join("")}</div>
+    <p>${best.length ? `<strong>Najbolji mjeseci:</strong> ${best.join(", ")}` : "Paša je ovdje vrlo slaba tokom cijele sezone."}</p>
+    <h3>Šta cvjeta u ${IN_MONTH[month]}, u krugu od 3 km (procjena)</h3>
+    ${now.length ? flowerList(now) : "<p>Nijedna od 20 praćenih biljaka.</p>"}
+    ${other.length ? `<details><summary>U drugim mjesecima (${other.length})</summary>${flowerList(other)}</details>` : ""}
+    ${mu ? `<p class="sub">Košnica u opštini: ${Number(mu.hives).toLocaleString("de-DE")} (popis 2024). U odnosu na pašu, to je ${pressure(mu.rel_pressure)}.</p>` : ""}
+    <div class="row"><button type="button" class="main" id="share">Podijeli lokaciju</button><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat.toFixed(5)},${s.lng.toFixed(5)}" target="_blank" rel="noopener">Otvori u navigaciji</a></div>
+    <p class="sub">Ovo je procjena. Izvori: Atlas medonosnih biljaka Crne Gore (2023) i drugi.</p><button type="button" class="link" style="padding:0" data-open="about">Svi izvori podataka</button>`);
+  $("#card").scrollTop = keep;
+  $("#share").onclick = async () => {
+    const data = { title: "Medonosna karta Crne Gore", text: `${pl.name}: paša u ${IN_MONTH[month]} je ${WORD[c[k]]}`, url: location.href };
+    try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); toast("Link je kopiran."); } }
+    catch (e) { if (e.name !== "AbortError") toast("Dijeljenje nije uspjelo. Kopiraj adresu iz pregledača."); }
+  };
+  if (focus) $("#card").focus({ preventScroll: true });
+}
+const pad = () => wide() ? { top: 80, left: 430, right: 410, bottom: 50 } : { top: 70, left: 30, right: 30, bottom: Math.round(map.getContainer().clientHeight * .55) };
+function goTo(lng, lat) {
+  map.fitBounds([[lng - .04, lat - .03], [lng + .04, lat + .03]], { padding: pad(), maxZoom: 13, animate: !matchMedia("(prefers-reduced-motion:reduce)").matches });
+  showSpot({ lng, lat }, true);
+}
+
+// ---------- my location, search
+$("#locate").onclick = () => {
+  if (!ready) return;
+  if (!navigator.geolocation) return toast("Ovaj telefon ne daje lokaciju.");
+  toast("Tražim tvoju lokaciju…");
+  navigator.geolocation.getCurrentPosition(p => { $("#toast")?.remove(); goTo(p.coords.longitude, p.coords.latitude); },
+    () => toast("Lokacija nije dostupna. Uključi lokaciju na telefonu i dozvoli je."), { enableHighAccuracy: true, timeout: 15000 });
+};
+$("#find").onclick = () => { $("#search").showModal(); $("#q").focus(); };
+$("#q").oninput = () => {
+  const q = plain($("#q").value.trim());
+  if (q.length < 2 || !places) { $("#results").innerHTML = ""; return; }
+  const hit = places.p.map((p, i) => ({ p, i, n: plain(p[0]) })).filter(h => h.n.includes(q))
+    .sort((a, b) => (b.n === q) - (a.n === q) || b.n.startsWith(q) - a.n.startsWith(q) || a.p[4] - b.p[4]).slice(0, 12);
+  $("#results").innerHTML = hit.length ? hit.map(h => `<li><button type="button" data-i="${h.i}"><strong>${esc(h.p[0])}</strong>, opština ${esc(places.m[h.p[1]])}</button></li>`).join("") : "<li>Nema takvog mjesta. Provjeri naziv.</li>";
+};
+$("#results").onclick = e => { const b = e.target.closest("button"); if (b && ready) { const p = places.p[+b.dataset.i]; $("#search").close(); goTo(p[2], p[3]); } };
+
+// ---------- layers
+const show = (id, on) => map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+function toggle(btn) { const on = btn.getAttribute("aria-pressed") !== "true"; btn.setAttribute("aria-pressed", on); return on; }
+$("#tsites").onclick = e => { if (!ready) return; const on = toggle(e.currentTarget); show("sites", on); if (on) toast("Dodirni crvenu tačku za podatke o mjestu."); };
+$("#troute").onclick = e => {
+  if (!ready) return;
+  const on = toggle(e.currentTarget); ["route", "routecase", "stops"].forEach(id => show(id, on));
+  if (on) routeCard(); else closeCard();
+};
+const hm = min => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ""}`;
+const collection = f => ({ type: "FeatureCollection", features: f });
+const feature = (type, coordinates, properties = {}) => ({ type: "Feature", properties, geometry: { type, coordinates } });
+function routeCard() {
+  spot = null; marker?.remove();
+  const name = t => t.startsWith("matično mjesto ") ? `kući (${t.slice(15)})` : t;
+  let body = "";
+  const lines = town ? routes[town].legs.filter(l => l.m < 10) : [];
+  map.getSource("route").setData(collection(lines.map(l => feature("LineString", l.c))));
+  map.getSource("stops").setData(collection(lines.flatMap(l => [l.c[0], l.c.at(-1)]).map(c => feature("Point", c))));
+  if (town) {
+    const r = routes[town];
+    if (!r.legs.length) body = `<p>Za opštinu ${esc(town)} selidba se po procjeni ne isplati. Najbolje je ostati kod kuće.</p>`;
+    else body = `<p>${COAST.includes(town) ? "Selidba se po procjeni isplati, ali je procjena za primorje nesigurna." : `Oko <strong>${r.g}% više paše</strong> nego kod kuće.`} Vožnja sa košnicama u sezoni: oko ${hm(Math.round(r.h * 60))}.</p>
+      <ol>${r.legs.map(l => `<li><strong>${l.m === 10 ? "Krajem septembra" : `Početkom ${OF_MONTH[l.m]}`}:</strong> ${esc(name(l.t))}${l.e ? `, ${l.e} m` : ""}. Vožnja ${l.km} km, oko ${hm(l.min)}.</li>`).join("")}</ol>
+      <p class="sub">„Kući“ znači najbolje mjesto do 15 km od grada. Prije selidbe provjeri da li na mjestu već ima pčelinjaka.</p>`;
+    if (lines.length) { const b = new maplibregl.LngLatBounds(); lines.forEach(l => l.c.forEach(c => b.extend(c))); map.fitBounds(b, { padding: pad() }); }
+  }
+  card(`<h2>Selidba kroz sezonu</h2><label for="town">Iz koje opštine krećeš?</label><select id="town"><option value="">Izaberi opštinu</option>${Object.keys(routes).sort((a, b) => a.localeCompare(b, "sr-Latn")).map(t => `<option${t === town ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>${body}`);
+  $("#town").onchange = e => { town = e.target.value || null; routeCard(); };
+}
+
+// ---------- start
+const BLANK = { version: 8, sources: {}, layers: [{ id: "blank", type: "background", paint: { "background-color": "#eef0ec" } }] };
+// The forage map shows at once; the background map is slipped under it when (and if) it arrives.
+async function addBackground() {
+  const r = await fetch("https://tiles.openfreemap.org/styles/positron");
+  if (!r.ok) throw Error("style " + r.status);
+  const st = latinNames(await r.json());
+  map.setGlyphs(st.glyphs); if (st.sprite) map.setSprite(st.sprite);
+  Object.entries(st.sources).forEach(([id, src]) => map.addSource(id, src));
+  st.layers.forEach(l => map.addLayer(l, l.type === "symbol" ? "routecase" : "forage"));
+}
+// place names in Latin script only
+function latinNames(style) {
+  style.layers.forEach(l => { if (l.type === "symbol" && JSON.stringify(l.layout?.["text-field"] ?? "").includes("name")) l.layout["text-field"] = ["coalesce", ["get", "name:sr-Latn"], ["get", "name:latin"], ["get", "name"]]; });
+  return style;
+}
+function loadGrid() {
+  return new Promise((ok, bad) => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+      const x = c.getContext("2d", { willReadFrequently: true }); x.drawImage(im, 0, 0); ok(x.getImageData(0, 0, im.width, im.height).data);
+    };
+    im.onerror = bad; im.src = "data/grid.png";
+  });
+}
+async function start() {
+  const h = location.hash.match(/^#([\d.]+),([\d.]+)(?:,(\d))?/);
+  if (h && h[3] >= 4 && h[3] <= 9) month = +h[3];
+  setMonth(month);
+  [meta, places, sites, routes, muns, grid] = await Promise.all([...["meta.json", "places.json", "sites.json", "routes.json", "municipalities.geojson"].map(f => getJSON("data/" + f)), loadGrid()]);
+  map = new maplibregl.Map({
+    container: "map", style: BLANK, bounds: [[18.4, 41.82], [20.4, 43.58]], fitBoundsOptions: { padding: wide() ? { top: 10, bottom: 10, left: 420, right: 20 } : { top: 56, bottom: 62, left: 8, right: 8 } },
+    maxBounds: [[15, 39.5], [24, 45.5]], maxZoom: 17, dragRotate: false, pitchWithRotate: false, attributionControl: false,
+    locale: { "NavigationControl.ZoomIn": "Približi", "NavigationControl.ZoomOut": "Udalji", "AttributionControl.ToggleAttribution": "Izvori", "Map.Title": "Karta" }
+  });
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.AttributionControl({ compact: !wide(), customAttribution: wide() ? CREDIT : CREDIT_SHORT }));
+  if (wide()) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+  map.once("style.load", () => {          // do not wait for background tiles: the forage map must show on a weak signal
+    const off = { visibility: "none" }, round = { ...off, "line-cap": "round", "line-join": "round" };
+    map.addSource("forage", { type: "image", url: imageUrl(month), coordinates: meta.corners });
+    map.addLayer({ id: "forage", type: "raster", source: "forage", paint: { "raster-opacity": .75, "raster-fade-duration": 0 } });
+    map.addSource("mun", { type: "geojson", data: muns });
+    map.addLayer({ id: "mun", type: "line", source: "mun", paint: { "line-color": "#333", "line-width": .9, "line-opacity": .7 } });
+    map.addSource("route", { type: "geojson", data: collection([]) });
+    map.addSource("stops", { type: "geojson", data: collection([]) });
+    map.addLayer({ id: "routecase", type: "line", source: "route", layout: round, paint: { "line-color": "#fff", "line-width": 8 } });
+    map.addLayer({ id: "route", type: "line", source: "route", layout: round, paint: { "line-color": "#762a83", "line-width": 4.5 } });
+    map.addLayer({ id: "stops", type: "circle", source: "stops", layout: off, paint: { "circle-radius": 8, "circle-color": "#fff", "circle-stroke-color": "#762a83", "circle-stroke-width": 4 } });
+    map.addSource("sites", { type: "geojson", data: collection(sites.map(s => feature("Point", s.c, { id: s.id }))) });
+    map.addLayer({ id: "sites", type: "circle", source: "sites", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 6, 12, 11], "circle-color": "#d7301f", "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+    map.on("click", e => {
+      const p = e.point, on = map.getLayoutProperty("sites", "visibility") === "visible";
+      const hit = on && map.queryRenderedFeatures([[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]], { layers: ["sites"] })[0];
+      const s = hit && sites.find(x => x.id === hit.properties.id);
+      showSpot(s ? { lng: s.c[0], lat: s.c[1], site: s } : { lng: e.lngLat.lng, lat: e.lngLat.lat }, true);
+      if (!wide()) map.easeTo({ center: [spot.lng, spot.lat], offset: [0, -map.getContainer().clientHeight * .24] });   // keep the place visible above the card
+    });
+    ready = true; setMonth(month);
+    addBackground().catch(e => console.warn("Podloga nije dostupna:", e.message));
+    if (h) goTo(+h[2], +h[1]);
+    Object.keys(SHORT).forEach(m => { new Image().src = imageUrl(m); });   // the other months, for instant switching
+  });
+}
+start().catch(e => { console.error(e); toast("Karta se nije učitala. Provjeri internet i osvježi stranicu."); });
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");

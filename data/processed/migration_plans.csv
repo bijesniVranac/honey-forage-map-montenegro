@@ -1,0 +1,26 @@
+﻿town,plan,site_ids,moves,total_km,total_hours,visit_hours,visit_hours_home,longest_hours,forage_plan,forage_home,gain_pct
+Andrijevica,matično mjesto Andrijevica | Kosić (Danilovgrad) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje),0-56-49-49-49-49,3,297,6.9,34,12,3.3,321,197,63
+Bar,matično mjesto Bar | Kosić (Danilovgrad) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje),0-56-43-43-43-43,3,207,4.9,38,10,2.3,314,122,157
+Berane,Gilinoge (Mojkovac) | Kosić (Danilovgrad) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje),72-56-49-49-49-49,4,316,7.5,30,20,3.3,327,221,48
+Bijelo Polje,Gilinoge (Mojkovac) | Kosić (Danilovgrad) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje),72-56-49-49-49-49,4,305,7.1,30,29,3.3,327,277,18
+Budva,Barutana (Podgorica) | Barutana (Podgorica) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje),60-60-43-43-43-43,3,101,2.6,29,22,1.2,311,227,37
+Cetinje,Kosić (Danilovgrad) | Kosić (Danilovgrad) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje),56-56-43-43-43-43,3,57,1.7,19,13,0.8,314,265,18
+Danilovgrad,Kosić (Danilovgrad) | Kosić (Danilovgrad) | matično mjesto Danilovgrad | matično mjesto Danilovgrad | matično mjesto Danilovgrad | matično mjesto Danilovgrad,56-56-0-0-0-0,2,54,1.5,12,16,0.8,314,278,13
+Gusinje,matično mjesto Gusinje | Kosić (Danilovgrad) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje),0-56-49-49-49-49,3,334,7.9,51,14,3.3,322,171,88
+Herceg Novi,matično mjesto Herceg Novi | Kosić (Danilovgrad) | Petrovići (Nikšić) | Deminjače (Nikšić) | Deminjače (Nikšić) | Deminjače (Nikšić),0-56-41-5-5-5,4,270,6.7,46,14,2.1,343,95,261
+Kolašin,Jezerca (Kolašin) | Kosić (Danilovgrad) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje),62-56-49-49-49-49,4,326,8.3,38,19,3.3,326,219,49
+Kotor,matično mjesto Kotor | Kosić (Danilovgrad) | Petrovići (Nikšić) | Deminjače (Nikšić) | Deminjače (Nikšić) | Deminjače (Nikšić),0-56-41-5-5-5,4,213,6.1,46,29,2.2,344,243,42
+Mojkovac,Jezerca (Kolašin) | Kosić (Danilovgrad) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje),62-56-49-49-49-49,4,326,8.3,34,27,3.3,326,219,49
+Nikšić,Kosić (Danilovgrad) | Kosić (Danilovgrad) | Petrovići (Nikšić) | matično mjesto Nikšić | matično mjesto Nikšić | matično mjesto Nikšić,56-56-41-0-0-0,3,196,4.9,19,18,1.7,331,262,26
+Petnjica,matično mjesto Petnjica | matično mjesto Petnjica | matično mjesto Petnjica | matično mjesto Petnjica | matično mjesto Petnjica | matično mjesto Petnjica,0-0-0-0-0-0,0,0,0.0,24,24,0.0,290,290,0
+Plav,matično mjesto Plav | Kosić (Danilovgrad) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje),0-56-49-49-49-49,3,334,7.9,46,9,3.3,322,171,88
+Pljevlja,matično mjesto Pljevlja | matično mjesto Pljevlja | matično mjesto Pljevlja | matično mjesto Pljevlja | matično mjesto Pljevlja | matično mjesto Pljevlja,0-0-0-0-0-0,0,0,0.0,8,8,0.0,279,279,0
+Plužine,Kosić (Danilovgrad) | Kosić (Danilovgrad) | matično mjesto Plužine | matično mjesto Plužine | matično mjesto Plužine | matično mjesto Plužine,56-56-0-0-0-0,2,191,4.8,29,20,2.4,312,267,17
+Podgorica,matično mjesto Podgorica | matično mjesto Podgorica | matično mjesto Podgorica | Deminjače (Nikšić) | Deminjače (Nikšić) | Deminjače (Nikšić),0-0-0-5-5-5,2,195,5.2,32,8,2.6,335,278,21
+Rožaje,Gilinoge (Mojkovac) | Kosić (Danilovgrad) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje) | Osmanbegovo selo (Bijelo Polje),72-56-49-49-49-49,4,338,8.4,44,21,3.3,327,220,49
+Tivat,matično mjesto Tivat | Kosić (Danilovgrad) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje),0-56-43-43-43-43,3,85,2.5,34,33,1.2,312,237,32
+Tuzi,matično mjesto Tuzi | matično mjesto Tuzi | matično mjesto Tuzi | Deminjače (Nikšić) | Deminjače (Nikšić) | Deminjače (Nikšić),0-0-0-5-5-5,2,195,5.2,34,8,2.6,335,278,21
+Ulcinj,matično mjesto Ulcinj | matično mjesto Ulcinj | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje) | Grabova Gomila (Cetinje),0-0-43-43-43-43,2,219,5.1,41,6,2.6,305,130,135
+Zeta,matično mjesto Zeta | matično mjesto Zeta | matično mjesto Zeta | Deminjače (Nikšić) | Deminjače (Nikšić) | Deminjače (Nikšić),0-0-0-5-5-5,2,195,5.2,38,15,2.6,335,278,21
+Šavnik,matično mjesto Šavnik | Kosić (Danilovgrad) | Petrovići (Nikšić) | Deminjače (Nikšić) | Deminjače (Nikšić) | Deminjače (Nikšić),0-56-41-5-5-5,4,299,8.0,41,18,2.7,343,263,30
+Žabljak,matično mjesto Žabljak | Kosić (Danilovgrad) | matično mjesto Žabljak | matično mjesto Žabljak | matično mjesto Žabljak | matično mjesto Žabljak,0-56-0-0-0-0,2,205,4.6,17,9,2.3,297,258,15

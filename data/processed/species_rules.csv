@@ -1,0 +1,21 @@
+latin_name,alt_zero_low,alt_full_low,alt_full_high,alt_zero_high,altitude_basis,tree_broadleaf,tree_conifer,tree_mixed,tree_open,shrub,grass,crop,built,bare,wetland,aspect,steep,abundance
+Salvia officinalis,-50,-50,860,1100,GBIF,0,0,0,0.4,0.8,1,0,0,0.6,0,0.3,0,1
+Paliurus spina-christi,-50,-50,600,1000,Atlas+GBIF,0.4,0,0.3,0.6,1,0.3,0.1,0,0,0,0.3,0,1
+Castanea sativa,-50,-50,550,1000,Atlas,1,0,0.4,0.4,0,0,0,0,0,0,0,0,0.5
+Satureja montana,-50,-50,1200,1550,Atlas+GBIF,0,0,0,0.4,0.5,1,0,0,0.7,0,0.3,0,1
+Satureja subspicata,-50,-50,1200,1450,Atlas+GBIF,0,0,0,0.2,0.3,1,0,0,0.8,0,0.3,0,0.7
+Moltkia petraea,-50,-50,1400,1650,GBIF,0,0,0,0.4,0.3,0.5,0,0,1,0,0.2,1,0.5
+Frangula rupestris,-50,-50,1500,2000,"Atlas upper limit, GBIF lower limit",0.4,0,0.2,0.6,1,0.2,0,0,0.5,0,0.2,0,0.5
+Prunus spinosa,-50,-50,1400,1600,Atlas,0.2,0,0.1,0.4,1,0.3,0.2,0,0,0,0,0,0.7
+Salix caprea,200,700,1700,1900,Atlas+GBIF,0.3,0.2,0.3,0.3,0.5,0.1,0,0,0,0.5,0,0,0.5
+Acer pseudoplatanus,400,900,1550,1760,GBIF,1,0.2,0.8,0.5,0,0,0,0,0,0,-0.15,0,0.5
+Rubus ulmifolius,-50,-50,760,900,GBIF,0.4,0,0.2,0.6,1,0.2,0.2,0,0,0,0,0,1
+Rubus idaeus,900,1350,1950,2100,GBIF (n=17),0.3,0.3,0.4,0.4,1,0.3,0,0,0,0,0,0,0.5
+Tilia cordata,0,200,1200,1400,Atlas,0.6,0,0.3,0.3,0,0,0,0.2,0,0,-0.1,0,0.4
+Trifolium repens,-50,-50,1850,2250,GBIF,0,0,0,0.2,0,1,0.5,0.1,0,0,0,0,1
+Lotus corniculatus,-50,-50,1700,2360,GBIF,0,0,0,0.3,0,1,0.3,0,0.1,0,0.1,0,1
+Thymus pulegioides,300,800,1650,1900,GBIF (n=6),0,0,0,0.2,0,1,0,0,0.4,0,0.2,0,1
+Origanum vulgare,-50,-50,1300,1800,Atlas+GBIF,0.2,0,0.1,0.4,0.7,0.7,0,0,0,0,0.2,0,0.7
+Epilobium angustifolium,850,1100,2050,2150,GBIF,0.2,0.3,0.3,0.4,0.7,0.4,0,0,0.3,0,0,0,0.5
+Vaccinium myrtillus,800,1100,2000,2250,GBIF,0,0.4,0.2,0.4,0.8,0.6,0,0,0,0,-0.1,0,1
+Abies alba,600,800,1500,1800,Atlas,0,1,0.5,0.5,0,0,0,0,0,0,-0.15,0,1
