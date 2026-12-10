@@ -26,8 +26,10 @@
     <button type="button" id="find"><span aria-hidden="true">🔍</span> Pronađi mjesto</button>
   </div>
 
+  <button type="button" id="layersbtn"><span aria-hidden="true">☰</span> Slojevi</button>
+
   <details id="legend" open>
-    <summary>Jačina paše</summary>
+    <summary id="legendtitle">Jačina paše</summary>
     <ul id="legendlist"></ul>
     <button type="button" class="link" data-open="about">Svi izvori podataka</button>
   </details>
@@ -42,6 +44,7 @@
     <div id="mlabels"></div>
   </section>
 
+  <section id="layers" hidden tabindex="-1" aria-label="Slojevi na karti"></section>
   <section id="card" hidden tabindex="-1" aria-label="Podaci o mjestu"></section>
 </main>
 
@@ -70,7 +73,7 @@
       <div><h3>3. Pogledaj šta cvjeta</h3><p>Pet pčelica znači odličnu pašu, jedna vrlo slabu. Ispod piše šta cvjeta u krugu od 3 km i koji su mjeseci najbolji.</p></div>
     </li>
   </ol>
-  <p>Dugme <strong>Mjesta za pčelinjak</strong> pokazuje 40 predloženih mjesta. Dugme <strong>Selidba</strong> pokazuje kuda seliti košnice kroz sezonu.</p>
+  <p>Dugme <strong>Mjesta za pčelinjak</strong> pokazuje 40 predloženih mjesta. Dugme <strong>Selidba</strong> pokazuje kuda seliti košnice kroz sezonu. Dugme <strong>Slojevi</strong> uključuje i isključuje puteve, gradove, sela, opštine, rijeke, parkove, biljke i druge podatke.</p>
 </dialog>
 
 <dialog id="about" aria-label="O projektu i izvori">

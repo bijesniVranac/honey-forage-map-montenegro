@@ -16,7 +16,7 @@ const SOURCES = [
     ["Copernicus DEM GLO-30", "Visina, nagib i strana terena. © DLR e.V. 2010–2014 i © Airbus Defence and Space GmbH 2014–2018, obezbijeđeno preko programa COPERNICUS Evropske unije i ESA; sva prava zadržana.", "https://dataspace.copernicus.eu"]
   ]],
   ["Provjera karte", [
-    ["GBIF.org, nalazi ključnih vrsta u Crnoj Gori (preuzeto 10.12.2026)", "1.022 nalaza iz 18 zbirki, najviše iNaturalist (doi.org/10.15468/ab3s5x), Pl@ntNet (10.15468/mma2ec i 10.15468/gtebaa) i Observation.org (10.15468/5nilie). Korišćeno za provjeru i podešavanje karte. Licence CC BY 4.0 i CC BY-NC 4.0.", "https://www.gbif.org"],
+    ["GBIF.org, nalazi ključnih vrsta u Crnoj Gori (preuzeto 10.12.2026)", "1.022 nalaza iz 18 zbirki, najviše iNaturalist (doi.org/10.15468/ab3s5x), Pl@ntNet (10.15468/mma2ec i 10.15468/gtebaa) i Observation.org (10.15468/5nilie). Korišćeno za provjeru i podešavanje karte i za prikaz nalaza u sloju „Gdje raste biljka“. Licence CC BY 4.0 i CC BY-NC 4.0.", "https://www.gbif.org"],
     ["Copernicus HR-VPP, početak vegetacije", "Provjera kašnjenja cvjetanja sa visinom. Copernicus Land Monitoring Service.", "https://land.copernicus.eu"]
   ]],
   ["Putevi, mjesta i granice", [
@@ -30,6 +30,7 @@ const SOURCES = [
   ["Podloga i programi", [
     ["OpenFreeMap, © OpenMapTiles, podaci © OpenStreetMap saradnici", "Podloga na ovoj karti.", "https://openfreemap.org"],
     ["MapLibre GL JS", "Program za prikaz karte, licenca BSD-3.", "https://maplibre.org"],
+    ["Noto Sans", "Slova na karti, licenca SIL Open Font License.", "https://fonts.google.com/noto"],
     ["QGIS", "Program u kome je karta urađena.", "https://qgis.org"]
   ]]
 ];

@@ -5,7 +5,6 @@ const IN_MONTH = { 4: "aprilu", 5: "maju", 6: "junu", 7: "julu", 8: "avgustu", 9
 const OF_MONTH = { 4: "aprila", 5: "maja", 6: "juna", 7: "jula", 8: "avgusta", 9: "septembra" };
 const SHORT = { 4: "apr", 5: "maj", 6: "jun", 7: "jul", 8: "avg", 9: "sep" };
 const WORD = ["", "vrlo slaba", "slaba", "srednja", "dobra", "odlična"];
-const COLOR = ["", "#ffffd4", "#d9f0a3", "#78c679", "#238443", "#004529"];
 const LIMITS = [20, 35, 50, 65];                       // same classes as the print maps
 const COAST = ["Bar", "Budva", "Herceg Novi", "Kotor", "Tivat", "Ulcinj"];
 const CREDIT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023), ESA WorldCover, Copernicus, CGLS, GBIF, OpenStreetMap, MONSTAT | <a href="#izvori" id="creditlink">Svi izvori</a>';
@@ -13,7 +12,7 @@ const wide = () => innerWidth >= 800;
 const CREDIT_SHORT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023) i drugi | <a href="#izvori" id="creditlink"><b>Svi izvori</b></a>';
 const today = new Date().getMonth() + 1;
 let month = today >= 4 && today <= 9 ? today : 6;      // outside the season start with June
-let map, meta, places, sites, routes, muns, grid, marker, spot = null, town = null, ready = false;
+let map, meta, places, sites, routes, muns, grid, roads, parks, hives, finds, marker, spot = null, town = null, ready = false;
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const plain = s => s.toLowerCase().replace(/đ/g, "dj").normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -27,7 +26,6 @@ function toast(t) {
 }
 
 // ---------- fixed parts of the page
-$("#legendlist").innerHTML = [5, 4, 3, 2, 1].map(i => `<li><i style="background:${COLOR[i]}"></i>${WORD[i]}</li>`).join("");
 if (!wide()) $("#legend").open = false;
 $("#mlabels").innerHTML = Object.keys(SHORT).map(m => `<button type="button" data-m="${m}" aria-label="${MONTH[m]}">${SHORT[m]}</button>`).join("");
 $("#sources").innerHTML = SOURCES.map(([h, list]) => `<h3>${h}</h3><ul>${list.map(([t, d, u]) =>
@@ -45,7 +43,7 @@ document.addEventListener("click", e => {
   if (t.tagName === "DIALOG") t.close();
   if (m) setMonth(+m.dataset.m);
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) closeCard(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) { closeCard(); closeLayers(); } });
 $("#month").addEventListener("input", e => setMonth(+e.target.value));
 
 // ---------- month
@@ -54,7 +52,7 @@ function setMonth(m) {
   month = m;
   $("#month").value = m; $("#month").setAttribute("aria-valuetext", MONTH[m]); $("#mname").textContent = MONTH[m];
   document.querySelectorAll("#mlabels button").forEach(b => b.classList.toggle("on", +b.dataset.m === m));
-  if (ready) map.getSource("forage").updateImage({ url: imageUrl(m) });
+  if (ready) setSurface("forage");
   if (spot && !$("#card").hidden) showSpot(spot);
 }
 
@@ -94,7 +92,7 @@ function closeCard() {
   $("#card").hidden = true; spot = null; marker?.remove();
   history.replaceState(null, "", location.pathname + location.search);
 }
-function card(html) { const c = $("#card"); c.innerHTML = `<button type="button" class="close" aria-label="Zatvori">✕</button>${html}`; c.hidden = false; }
+function card(html) { const c = $("#card"); c.innerHTML = `<button type="button" class="close" aria-label="Zatvori">✕</button>${html}`; c.hidden = false; $("#layers").hidden = true; }
 function showSpot(s, focus) {
   const keep = spot === s ? $("#card").scrollTop : 0;
   spot = s;
@@ -107,7 +105,7 @@ function showSpot(s, focus) {
   const now = d.species.filter(blooms).sort((a, b) => b.v - a.v), other = d.species.filter(x => !blooms(x));
   history.replaceState(null, "", `#${s.lat.toFixed(4)},${s.lng.toFixed(4)},${month}`);
   card(`<h2>${s.site ? `Predloženo mjesto br. ${s.site.id}` : pl.km < .3 ? esc(pl.name) : `Kod mjesta ${esc(pl.name)}`}</h2>
-    <p class="sub">${s.site ? `kod mjesta ${esc(s.site.p)}, ${s.site.e} m, ` : ""}opština ${esc(mu ? mu.name : pl.town)}</p>
+    <p class="sub">${s.site ? `kod mjesta ${esc(s.site.p)}, ${s.site.e} m, ${s.site.m ? `najbolje: ${MONTH[s.site.m]}, ` : ""}` : ""}opština ${esc(mu ? mu.name : pl.town)}</p>
     <h3>Jačina paše u ${IN_MONTH[month]}: ${WORD[c[k]]}</h3>${bees(c[k])}
     <div class="months">${c.map((n, i) => `<button type="button" data-m="${i + 4}" class="${i === k ? "on" : ""}" aria-label="${MONTH[i + 4]}: ${n} od 5">${SHORT[i + 4]}<b>${n}</b></button>`).join("")}</div>
     <p>${best.length ? `<strong>Najbolji mjeseci:</strong> ${best.join(", ")}` : "Paša je ovdje vrlo slaba tokom cijele sezone."}</p>
@@ -150,14 +148,109 @@ $("#q").oninput = () => {
 $("#results").onclick = e => { const b = e.target.closest("button"); if (b && ready) { const p = places.p[+b.dataset.i]; $("#search").close(); goTo(p[2], p[3]); } };
 
 // ---------- layers
-const show = (id, on) => map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
-function toggle(btn) { const on = btn.getAttribute("aria-pressed") !== "true"; btn.setAttribute("aria-pressed", on); return on; }
-$("#tsites").onclick = e => { if (!ready) return; const on = toggle(e.currentTarget); show("sites", on); if (on) toast("Dodirni crvenu tačku za podatke o mjestu."); };
-$("#troute").onclick = e => {
-  if (!ready) return;
-  const on = toggle(e.currentTarget); ["route", "routecase", "stops"].forEach(id => show(id, on));
-  if (on) routeCard(); else closeCard();
+// what is on the map: only the borders of municipalities at the start; the user switches on the rest
+const STATE = { mun: true };
+const LAYERS = [                                       // key, name, sign, colour, map layers
+  ["Mjesta", [["town", "Gradovi", "dot", "#222", ["town", "towndot"]], ["village", "Sela", "dot small", "#222", ["village", "villagedot"]], ["hamlet", "Zaseoci", "dot small", "#777", ["hamlet", "hamletdot"]], ["quarter", "Gradska naselja", "dot small", "#6a51a3", ["quarter", "quarterdot"]], ["locality", "Lokaliteti", "dot small", "#a6761d", ["locality", "localitydot"]]]],
+  ["Putevi", [["road1", "Auto-put", "line", "#08306b", ["road1", "road1c"]], ["road2", "Magistralni putevi", "line", "#cb181d", ["road2", "road2c"]], ["road3", "Regionalni putevi", "line", "#f16913", ["road3", "road3c"]], ["road4", "Lokalni putevi", "line thin", "#111"], ["road5", "Ulice i prilazni putevi", "line thin", "#737373"], ["road7", "Makadam i kolski putevi", "line dash", "#7f3b08"], ["rail", "Željeznica", "line dash", "#111"]]],
+  ["Pčelarstvo", [["sites", "Mjesta za pčelinjak", "dot", "#d7301f"], ["sites2", "Mjesta dobra samo u jednom mjesecu", "dot", "#fdae61"], ["route", "Selidba kroz sezonu", "line", "#762a83", ["route", "routecase", "stops"]], ["hives", "Broj košnica po opštinama", "", ""], ["finds", "Nalazi svih 20 biljaka (GBIF)", "dot", "#c51b7d"]]],
+  ["Vode i priroda", [["water", "Rijeke i jezera", "line", "#2b7bba", ["water2", "waterway2"]], ["springs", "Izvori, česme i bunari", "dot small", "#2b7bba"], ["parks", "Nacionalni parkovi", "line", "#8c510a", ["parks", "parksline", "parksname"]]]],
+  ["Granice", [["mun", "Granice opština", "line thin", "#333"]]]
+];
+const ALL = LAYERS.flatMap(g => g[1]), IDS = Object.fromEntries(ALL.map(l => [l[0], l[4] || [l[0]]]));
+ALL.forEach(l => { STATE[l[0]] ??= false; });
+const FIVE = [["#004529", "odlična"], ["#238443", "dobra"], ["#78c679", "srednja"], ["#d9f0a3", "slaba"], ["#ffffd4", "vrlo slaba"]];
+const SURFACES = {
+  forage: ["Jačina paše po mjesecu", FIVE],
+  season: ["Paša za cijelu sezonu", FIVE],
+  best: ["Najbolji mjesec za pašu", [["#fde725", "april"], ["#7ad151", "maj"], ["#22a884", "jun"], ["#2a788e", "jul"], ["#414487", "avgust"]]],
+  score: ["Pogodnost za pčelinjak", [["#225ea8", "odlična"], ["#41b6c4", "dobra"], ["#a1dab4", "srednja"], ["#ffffcc", "slaba"], ["#bdbdbd", "nije pogodno"]]],
+  pressure: ["Košnice u odnosu na pašu", [["#b2182b", "mnogo više od prosjeka"], ["#f4a582", "više od prosjeka"], ["#f7f7f7", "oko prosjeka"], ["#92c5de", "manje od prosjeka"], ["#2166ac", "mnogo manje od prosjeka"]]],
+  plant: ["Gdje raste biljka", [["#c51b7d", "vjerovatna u krugu od 3 km"], ["dot", "zabilježen nalaz (GBIF)"]]],
+  cover: ["Šume, livade i njive", [["#00441b", "četinari"], ["#41ab5d", "lišćari"], ["#a6dba0", "mješovita i rijetka šuma"], ["#c7a22b", "žbunje"], ["#f7f39a", "livade i pašnjaci"], ["#e78ac3", "njive"], ["#d7301f", "naselja"], ["#bdbdbd", "kamen i golo tlo"], ["#2b7bba", "voda i močvara"]]],
+  elevation: ["Nadmorska visina", [["#4d1a02", "preko 1800 m"], ["#993404", "1400–1800 m"], ["#d95f0e", "1000–1400 m"], ["#fe9929", "600–1000 m"], ["#fed98e", "200–600 m"], ["#ffffb2", "do 200 m"]]],
+  slope: ["Nagib terena", [["#7a0177", "preko 35°"], ["#c51b8a", "25–35°"], ["#f768a1", "15–25°"], ["#fbb4b9", "5–15°"], ["#feebe2", "do 5° (ravno)"]]],
+  aspect: ["Strana terena", [["#d73027", "jug (prisoje)"], ["#fdae61", "zapad"], ["#fee090", "istok"], ["#4575b4", "sjever (osoje)"], ["#d9d9d9", "ravno"]]],
+  none: ["Bez boja", []]
 };
+const LAZY = { road4: "roads_local.geojson", road5: "roads_street.geojson", road7: "roads_track.geojson", rail: "rail.geojson", springs: "springs.json", quarter: "places2.json", locality: "places2.json", sites2: "sites2.json" };
+const dots = (list, f) => collection(list.map(f));
+const CONVERT = {
+  springs: d => dots(d, p => feature("Point", p)), sites2: d => { sites2 = d; return dots(d, x => feature("Point", x.c, { id: x.id })); },
+  quarter: d => dots(d.filter(p => p[3] === 3), p => feature("Point", [p[1], p[2]], { n: p[0] })), locality: d => dots(d.filter(p => p[3] === 4), p => feature("Point", [p[1], p[2]], { n: p[0] }))
+};
+let sites2 = [], baseLabels = [];
+let surface = "forage", plant = 0;
+function applyLayers() {
+  for (const k in STATE) IDS[k].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", (k === "finds" ? STATE.finds || surface === "plant" : STATE[k]) ? "visible" : "none"));
+  // a place must not be written twice: our own names replace those of the background map
+  baseLabels.forEach(([id, filter, outside]) => map.setFilter(id, (/village|other/.test(id) ? STATE.village || STATE.hamlet : STATE.town) ? ["all", filter, outside] : filter));
+  $("#tsites").setAttribute("aria-pressed", STATE.sites); $("#troute").setAttribute("aria-pressed", STATE.route);
+  document.querySelectorAll("#layers [data-k]").forEach(i => { i.checked = STATE[i.dataset.k]; });
+}
+const loaded = {};
+function setLayer(k, on) {
+  if (!ready) return;
+  STATE[k] = on; applyLayers();
+  if (on && LAZY[k] && !loaded[k]) {                                     // bigger files are fetched only when asked for
+    loaded[k] = true; toast("Učitavam…");
+    getJSON("data/" + LAZY[k]).then(d => { map.getSource(k).setData(CONVERT[k] ? CONVERT[k](d) : d); $("#toast")?.remove(); })
+      .catch(() => { loaded[k] = false; setLayer(k, false); toast("Podaci se nisu učitali. Provjeri internet."); });
+  } else if (on && k === "sites") toast("Dodirni crvenu tačku za podatke o mjestu.");
+}
+$("#tsites").onclick = () => setLayer("sites", !STATE.sites);
+function setRoute(on) { setLayer("route", on); if (on) routeCard(); else closeCard(); }
+$("#troute").onclick = () => ready && setRoute(!STATE.route);
+function plantUrl() {                                                    // the 1 km cells where the chosen plant is likely
+  const c = document.createElement("canvas"); c.width = meta.gridW; c.height = meta.gridH;
+  const x = c.getContext("2d"), im = x.createImageData(c.width, c.height), n = meta.gridW * meta.gridH;
+  for (let i = 0; i < n; i++) { const j = (2 * n + i) * 4; if ((grid[j] | grid[j + 1] << 8 | grid[j + 2] << 16) >> plant & 1) im.data.set([197, 27, 125, 255], i * 4); }
+  x.putImageData(im, 0, 0); return c.toDataURL();
+}
+function surfaceUrl() { return surface === "forage" ? imageUrl(month) : surface === "plant" ? plantUrl() : `data/${surface}.png`; }
+function drawLegend() {
+  const [t, list] = SURFACES[surface];
+  $("#legendtitle").textContent = surface === "plant" && meta ? "Biljka: " + meta.species[plant].n : surface === "forage" ? "Jačina paše" : t;
+  $("#legendlist").innerHTML = list.map(([c, w]) => `<li><i class="${c === "dot" ? "dot" : ""}" style="background:${c === "dot" ? "#c51b7d" : c}"></i>${w}</li>`).join("");
+}
+function setSurface(s) {
+  surface = s; drawLegend();
+  if (!ready) return;
+  const picture = s !== "none" && s !== "pressure";
+  if (picture) map.getSource("forage").updateImage({ url: surfaceUrl() });
+  map.setLayoutProperty("forage", "visibility", picture ? "visible" : "none"); map.setLayoutProperty("pressure", "visibility", s === "pressure" ? "visible" : "none");
+  map.setFilter("finds", s === "plant" ? ["==", ["get", "s"], plant] : null);
+  applyLayers();
+  if ($("#surface")) { $("#surface").value = s; $("#plant").hidden = s !== "plant"; }
+}
+const key = (kind, c) => kind ? `<i class="key ${kind}" style="--c:${c}" aria-hidden="true"></i>` : `<i class="key num" aria-hidden="true">123</i>`;
+function openLayers() {
+  if (!ready) return;
+  closeCard();
+  const p = $("#layers");
+  p.innerHTML = `<button type="button" class="close" aria-label="Zatvori">✕</button><h2>Šta je na karti</h2>
+    <label for="surface"><strong>Boje na karti</strong></label>
+    <select id="surface">${Object.entries(SURFACES).map(([k, [t]]) => `<option value="${k}"${k === surface ? " selected" : ""}>${t}</option>`).join("")}</select>
+    <select id="plant" aria-label="Izaberi biljku"${surface === "plant" ? "" : " hidden"}>${meta.species.map((s, i) => [s, i]).sort((a, b) => a[0].n.localeCompare(b[0].n, "sr-Latn")).map(([s, i]) => `<option value="${i}"${i === plant ? " selected" : ""}>${esc(s.n)} (${esc(s.l)})</option>`).join("")}</select>
+    ${LAYERS.map(([g, list], n) => `<details class="group"${n < 2 || list.some(l => STATE[l[0]]) ? " open" : ""}><summary>${g}</summary>${list.map(([k, t, kind, c]) => `<label class="opt"><input type="checkbox" data-k="${k}"${STATE[k] ? " checked" : ""}><span>${t}</span>${key(kind, c)}</label>`).join("")}</details>`).join("")}
+    <div class="row"><button type="button" id="resetlayers">Vrati početni prikaz</button></div><button type="button" class="link" style="padding:0" data-open="about">Svi izvori podataka</button>`;
+  p.hidden = false; p.scrollTop = 0; p.focus({ preventScroll: true });
+}
+const closeLayers = () => { $("#layers").hidden = true; };
+$("#layersbtn").onclick = () => $("#layers").hidden ? openLayers() : closeLayers();
+$("#layers").onchange = e => {
+  const t = e.target;
+  if (t.id === "surface") setSurface(t.value);
+  else if (t.id === "plant") { plant = +t.value; setSurface("plant"); }
+  else if (t.dataset.k === "route") setRoute(t.checked);
+  else if (t.dataset.k) setLayer(t.dataset.k, t.checked);
+};
+$("#layers").onclick = e => {
+  if (e.target.matches(".close")) { closeLayers(); $("#layersbtn").focus(); }
+  if (e.target.id === "resetlayers") { Object.assign(STATE, DEFAULTS); setSurface("forage"); }
+};
+const DEFAULTS = { ...STATE };
+drawLegend();
 const hm = min => min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ""}`;
 const collection = f => ({ type: "FeatureCollection", features: f });
 const feature = (type, coordinates, properties = {}) => ({ type: "Feature", properties, geometry: { type, coordinates } });
@@ -181,15 +274,26 @@ function routeCard() {
 }
 
 // ---------- start
-const BLANK = { version: 8, sources: {}, layers: [{ id: "blank", type: "background", paint: { "background-color": "#eef0ec" } }] };
+const BLANK = { version: 8, glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf", sources: {}, layers: [{ id: "blank", type: "background", paint: { "background-color": "#eef0ec" } }] };
 // The forage map shows at once; the background map is slipped under it when (and if) it arrives.
 async function addBackground() {
   const r = await fetch("https://tiles.openfreemap.org/styles/positron");
   if (!r.ok) throw Error("style " + r.status);
   const st = latinNames(await r.json());
-  map.setGlyphs(st.glyphs); if (st.sprite) map.setSprite(st.sprite);
+  if (st.sprite) map.setSprite(st.sprite);
   Object.entries(st.sources).forEach(([id, src]) => map.addSource(id, src));
-  st.layers.forEach(l => map.addLayer(l, l.type === "symbol" ? "routecase" : "forage"));
+  // inside Montenegro the app draws its own place names
+  const inside = { type: "MultiPolygon", coordinates: muns.features.flatMap(f => f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates) };
+  st.layers.forEach(l => {
+    if (/^label_(village|other|town|city)/.test(l.id)) baseLabels.push([l.id, l.filter, ["!", ["within", inside]]]);
+    map.addLayer(l, l.type === "symbol" ? "routecase" : "forage");
+  });
+  // a blue copy of rivers and lakes above the colours, for the "Rijeke i jezera" layer
+  for (const [id, type, paint] of [["water", "fill", { "fill-color": "#2b7bba" }], ["waterway", "line", { "line-color": "#2b7bba", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1, 13, 3] }]]) {
+    const l = st.layers.find(x => x.id === id);
+    if (l) map.addLayer({ id: id + "2", type, source: l.source, "source-layer": l["source-layer"], filter: id === "water" ? ["all", l.filter, ["!=", ["get", "class"], "ocean"]] : l.filter, paint }, "mun");
+  }
+  applyLayers();
 }
 // place names in Latin script only
 function latinNames(style) {
@@ -210,10 +314,12 @@ async function start() {
   const h = location.hash.match(/^#([\d.]+),([\d.]+)(?:,(\d))?/);
   if (h && h[3] >= 4 && h[3] <= 9) month = +h[3];
   setMonth(month);
-  [meta, places, sites, routes, muns, grid] = await Promise.all([...["meta.json", "places.json", "sites.json", "routes.json", "municipalities.geojson"].map(f => getJSON("data/" + f)), loadGrid()]);
+  [meta, places, sites, routes, muns, roads, parks, hives, finds, grid] = await Promise.all([...["meta.json", "places.json", "sites.json", "routes.json", "municipalities.geojson", "roads_main.geojson", "parks.geojson", "hives.json", "finds.json"].map(f => getJSON("data/" + f)), loadGrid()]);
   map = new maplibregl.Map({
-    container: "map", style: BLANK, bounds: [[18.4, 41.82], [20.4, 43.58]], fitBoundsOptions: { padding: wide() ? { top: 10, bottom: 10, left: 420, right: 20 } : { top: 56, bottom: 62, left: 8, right: 8 } },
+    container: "map", style: BLANK, bounds: [[18.4, 41.82], [20.4, 43.58]], fitBoundsOptions: { padding: wide() ? { top: 10, bottom: 10, left: 330, right: 395 } : { top: 56, bottom: 62, left: 8, right: 8 } },
     maxBounds: [[15, 39.5], [24, 45.5]], maxZoom: 17, dragRotate: false, pitchWithRotate: false, attributionControl: false,
+    // the two fonts of the place names are kept with the app, so names also show without internet
+    transformRequest: (url, type) => { const m = type === "Glyphs" && decodeURIComponent(url).match(/\/(Noto Sans (?:Regular|Bold))\/(0-255|256-511)\.pbf/); return { url: m ? new URL(`lib/fonts/${m[1]}/${m[2]}.pbf`, location.href).href : url }; },
     locale: { "NavigationControl.ZoomIn": "Približi", "NavigationControl.ZoomOut": "Udalji", "AttributionControl.ToggleAttribution": "Izvori", "Map.Title": "Karta" }
   });
   map.touchZoomRotate.disableRotation();
@@ -225,6 +331,19 @@ async function start() {
     map.addLayer({ id: "forage", type: "raster", source: "forage", paint: { "raster-opacity": .75, "raster-fade-duration": 0 } });
     map.addSource("mun", { type: "geojson", data: muns });
     map.addLayer({ id: "mun", type: "line", source: "mun", paint: { "line-color": "#333", "line-width": .9, "line-opacity": .7 } });
+    map.addLayer({ id: "pressure", type: "fill", source: "mun", layout: off, paint: { "fill-opacity": .75, "fill-color": ["step", ["get", "rel_pressure"], "#2166ac", .5, "#92c5de", .8, "#f7f7f7", 1.25, "#f4a582", 2, "#b2182b"] } }, "mun");
+    const line = (id, source, color, w, extra = {}, dash) => map.addLayer({ id, type: "line", source, layout: { ...off, "line-cap": dash ? "butt" : "round", "line-join": "round" }, paint: { "line-color": color, "line-width": ["interpolate", ["linear"], ["zoom"], 7, w[0], 13, w[1]], ...(dash && { "line-dasharray": dash }) }, ...extra });
+    map.addSource("parks", { type: "geojson", data: parks });
+    map.addLayer({ id: "parks", type: "fill", source: "parks", layout: off, paint: { "fill-color": "#8c510a", "fill-opacity": .15 } });
+    map.addLayer({ id: "parksline", type: "line", source: "parks", layout: off, paint: { "line-color": "#8c510a", "line-width": 2.5, "line-dasharray": [2, 1] } });
+    map.addSource("roads", { type: "geojson", data: roads }); Object.keys(LAZY).forEach(k => map.addSource(k, { type: "geojson", data: collection([]) }));
+    line("road7", "road7", "#7f3b08", [.5, 2], {}, [2, 1.5]); line("road5", "road5", "#737373", [.4, 1.6]);
+    line("road4", "road4", "#111", [.6, 2]);
+    for (const [k, c, w] of [[3, "#f16913", [1.1, 4]], [2, "#cb181d", [1.7, 5.5]], [1, "#08306b", [2.6, 7]]]) {
+      const filter = ["==", ["get", "k"], k];
+      line(`road${k}c`, "roads", "#fff", [w[0] + 1.2, w[1] + 2], { filter }); line(`road${k}`, "roads", c, w, { filter });
+    }
+    line("rail", "rail", "#111", [1.2, 3], {}, [3, 1.5]);
     map.addSource("route", { type: "geojson", data: collection([]) });
     map.addSource("stops", { type: "geojson", data: collection([]) });
     map.addLayer({ id: "routecase", type: "line", source: "route", layout: round, paint: { "line-color": "#fff", "line-width": 8 } });
@@ -232,14 +351,32 @@ async function start() {
     map.addLayer({ id: "stops", type: "circle", source: "stops", layout: off, paint: { "circle-radius": 8, "circle-color": "#fff", "circle-stroke-color": "#762a83", "circle-stroke-width": 4 } });
     map.addSource("sites", { type: "geojson", data: collection(sites.map(s => feature("Point", s.c, { id: s.id }))) });
     map.addLayer({ id: "sites", type: "circle", source: "sites", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 6, 12, 11], "circle-color": "#d7301f", "circle-stroke-color": "#fff", "circle-stroke-width": 2 } });
+    map.addSource("finds", { type: "geojson", data: collection(finds.map(f => feature("Point", [f[1], f[2]], { s: f[0] }))) });
+    map.addLayer({ id: "finds", type: "circle", source: "finds", layout: off, paint: { "circle-radius": 5, "circle-color": "#c51b7d", "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
+    const label = (id, source, font, size, color, extra) => map.addLayer({ id, type: "symbol", source, layout: { "text-field": ["get", "n"], "text-font": [font], "text-size": ["interpolate", ["linear"], ["zoom"], 7, size[0], 12, size[1]], "text-optional": true, "icon-optional": true, ...extra }, paint: { "text-color": color, "text-halo-color": "#fff", "text-halo-width": 1.6 } });
+    const around = { "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": .55, "text-justify": "auto" };
+    const points = kind => ({ type: "geojson", data: collection(places.p.filter(p => p[4] === kind).map(p => feature("Point", [p[2], p[3]], { n: p[0], o: p[0] === places.m[p[1]] ? 0 : 1 }))) });
+    map.addSource("village", points(1)); map.addSource("town", points(0)); map.addSource("hamlet", points(2));
+    map.addSource("hives", { type: "geojson", data: collection(hives.map(h => feature("Point", [h[2], h[3]], { n: `${h[1].toLocaleString("de-DE")} košnica` }))) });
+    map.addSource("parksname", { type: "geojson", data: collection(parks.features.map(f => { const b = new maplibregl.LngLatBounds(); (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(p => p[0].forEach(c => b.extend(c))); return feature("Point", b.getCenter().toArray(), { n: f.properties.name }); })) });
+    const small = (id, color) => { map.addLayer({ id: id + "dot", type: "circle", source: id, layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 1, 12, 3], "circle-color": color } }); label(id, id, "Noto Sans Regular", [10, 13], color, { ...off, ...around }); };
+    small("locality", "#6b4a0f"); small("hamlet", "#555"); small("quarter", "#54278f");
+    map.addLayer({ id: "springs", type: "circle", source: "springs", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 1.5, 12, 5], "circle-color": "#2b7bba", "circle-stroke-color": "#fff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0, 10, 1] } });
+    map.addLayer({ id: "sites2", type: "circle", source: "sites2", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 6, 12, 11], "circle-color": "#fdae61", "circle-stroke-color": "#222", "circle-stroke-width": 1.5 } });
+    map.addLayer({ id: "villagedot", type: "circle", source: "village", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 1, 12, 3.5], "circle-color": "#222", "circle-stroke-color": "#fff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0, 10, 1] } });
+    map.addLayer({ id: "towndot", type: "circle", source: "town", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 2.5, 12, 5], "circle-color": "#fff", "circle-stroke-color": "#222", "circle-stroke-width": 1.8 } });
+    label("village", "village", "Noto Sans Regular", [11, 14], "#222", { ...off, ...around });
+    label("parksname", "parksname", "Noto Sans Bold", [12, 15], "#6b3d05", { ...off, "text-max-width": 8 });
+    label("hives", "hives", "Noto Sans Bold", [12, 16], "#7a0177", { ...off, "text-allow-overlap": true });
+    label("town", "town", "Noto Sans Bold", [12, 18], "#111", { ...off, ...around, "symbol-sort-key": ["get", "o"] });
     map.on("click", e => {
-      const p = e.point, on = map.getLayoutProperty("sites", "visibility") === "visible";
-      const hit = on && map.queryRenderedFeatures([[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]], { layers: ["sites"] })[0];
-      const s = hit && sites.find(x => x.id === hit.properties.id);
+      const p = e.point, box = [[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]];
+      const hit = map.queryRenderedFeatures(box, { layers: ["sites", "sites2"] })[0];       // hidden layers are not hit
+      const s = hit && [...sites, ...sites2].find(x => x.id === hit.properties.id);
       showSpot(s ? { lng: s.c[0], lat: s.c[1], site: s } : { lng: e.lngLat.lng, lat: e.lngLat.lat }, true);
       if (!wide()) map.easeTo({ center: [spot.lng, spot.lat], offset: [0, -map.getContainer().clientHeight * .24] });   // keep the place visible above the card
     });
-    ready = true; setMonth(month);
+    ready = true; setMonth(month); applyLayers();
     addBackground().catch(e => console.warn("Podloga nije dostupna:", e.message));
     if (h) goTo(+h[2], +h[1]);
     Object.keys(SHORT).forEach(m => { new Image().src = imageUrl(m); });   // the other months, for instant switching
