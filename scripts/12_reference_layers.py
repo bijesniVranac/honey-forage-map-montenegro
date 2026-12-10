@@ -30,7 +30,7 @@ CYR = dict(zip("абвгдђежзијклљмнњопрстћуфхцчџшАБ
 latin = tag(t, "name:cnr-Latn").fillna(tag(t, "name:sr-Latn"))
 iscyr = p.name.fillna("").str.contains("[а-яА-Яђјљњћџ]")
 p["name"] = [l if c and isinstance(l, str) else "".join(CYR.get(ch, ch) for ch in n) if c else n for n, l, c in zip(p.name, latin, iscyr)]
-p["name"] = p.name.replace({"Petrovac na Moru": "Petrovac", "Petrovac na moru": "Petrovac"})   # local name, requested by the user
+p["name"] = p.name.replace({"Petrovac na Moru": "Petrovac", "Petrovac na moru": "Petrovac", "Ulcinj - Ulqin": "Ulcinj"})   # local names, requested by the user
 p["category"] = p.place.map(KIND); p["population"] = pd.to_numeric(tag(t, "population"), errors="coerce")
 p = p[p.name.notna()][["osm_id", "name", "place", "category", "population", "geometry"]]
 p = p.set_crs(32634, allow_override=True).sjoin(mun, predicate="within").drop(columns="index_right")

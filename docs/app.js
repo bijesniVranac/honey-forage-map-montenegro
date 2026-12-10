@@ -12,7 +12,7 @@ const wide = () => innerWidth >= 800;
 const CREDIT_SHORT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023) i drugi | <a href="#izvori" id="creditlink"><b>Svi izvori</b></a>';
 const today = new Date().getMonth() + 1;
 let month = today >= 4 ? today : 6;                    // January-March: start with June
-let map, meta, places, sites, routes, muns, grid, roads, parks, hives, finds, marker, spot = null, town = null, ready = false;
+let map, meta, places, sites, routes, muns, country, grid, roads, parks, hives, finds, marker, spot = null, town = null, ready = false;
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const plain = s => s.toLowerCase().replace(/đ/g, "dj").normalize("NFD").replace(/[̀-ͯ]/g, "");
@@ -283,22 +283,23 @@ async function addBackground() {
   const st = latinNames(await r.json());
   if (st.sprite) map.setSprite(st.sprite);
   Object.entries(st.sources).forEach(([id, src]) => map.addSource(id, src));
-  // inside Montenegro the app draws its own place names
-  const inside = { type: "MultiPolygon", coordinates: muns.features.flatMap(f => f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates) };
+  // only Montenegro is shown: lettering outside it is left out, the rest is under the "outside" layer
+  const inside = ["within", { type: "MultiPolygon", coordinates: country }];
   st.layers.forEach(l => {
-    if (/^label_(village|other|town|city)/.test(l.id)) baseLabels.push([l.id, l.filter, ["!", ["within", inside]]]);
+    if (l.type === "symbol") l.filter = l.filter ? ["all", l.filter, inside] : inside;
+    if (/^label_(village|other|town|city)/.test(l.id)) baseLabels.push([l.id, l.filter, ["!", inside]]);   // the app draws its own place names
     map.addLayer(l, l.type === "symbol" ? "routecase" : "forage");
   });
   // a blue copy of rivers and lakes above the colours, for the "Rijeke i jezera" layer
   for (const [id, type, paint] of [["water", "fill", { "fill-color": "#2b7bba" }], ["waterway", "line", { "line-color": "#2b7bba", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1, 13, 3] }]]) {
     const l = st.layers.find(x => x.id === id);
-    if (l) map.addLayer({ id: id + "2", type, source: l.source, "source-layer": l["source-layer"], filter: id === "water" ? ["all", l.filter, ["!=", ["get", "class"], "ocean"]] : l.filter, paint }, "mun");
+    if (l) map.addLayer({ id: id + "2", type, source: l.source, "source-layer": l["source-layer"], filter: id === "water" ? ["all", l.filter, ["!=", ["get", "class"], "ocean"]] : l.filter, paint }, "parks");
   }
   applyLayers();
 }
 // place names in Latin script only
 function latinNames(style) {
-  style.layers.forEach(l => { if (l.type === "symbol" && JSON.stringify(l.layout?.["text-field"] ?? "").includes("name")) l.layout["text-field"] = ["coalesce", ["get", "name:sr-Latn"], ["get", "name:latin"], ["get", "name"]]; });
+  style.layers.forEach(l => { if (l.type === "symbol" && JSON.stringify(l.layout?.["text-field"] ?? "").includes("name")) l.layout["text-field"] = ["let", "n", ["to-string", ["coalesce", ["get", "name:sr-Latn"], ["get", "name:latin"], ["get", "name"]]], ["case", ["all", ["in", "Ulcinj", ["var", "n"]], ["in", "Ulqin", ["var", "n"]], ["!", ["in", "Ulcinjsk", ["var", "n"]]]], "Ulcinj", ["var", "n"]]]; });
   return style;
 }
 function loadGrid() {
@@ -315,9 +316,9 @@ async function start() {
   const h = location.hash.match(/^#([\d.]+),([\d.]+)(?:,(\d+))?/);
   if (h && h[3] >= 4 && h[3] <= 12) month = +h[3];
   setMonth(month);
-  [meta, places, sites, routes, muns, roads, parks, hives, finds, grid] = await Promise.all([...["meta.json", "places.json", "sites.json", "routes.json", "municipalities.geojson", "roads_main.geojson", "parks.geojson", "hives.json", "finds.json"].map(f => getJSON("data2/" + f)), loadGrid()]);
+  [meta, places, sites, routes, muns, country, roads, parks, hives, finds, grid] = await Promise.all([...["meta.json", "places.json", "sites.json", "routes.json", "municipalities.geojson", "country.json", "roads_main.geojson", "parks.geojson", "hives.json", "finds.json"].map(f => getJSON("data2/" + f)), loadGrid()]);
   map = new maplibregl.Map({
-    container: "map", style: BLANK, bounds: [[18.4, 41.82], [20.4, 43.58]], fitBoundsOptions: { padding: wide() ? { top: 10, bottom: 10, left: 330, right: 395 } : { top: 56, bottom: 62, left: 8, right: 8 } },
+    container: "map", style: BLANK, bounds: [[18.4, 41.82], [20.4, 43.58]], fitBoundsOptions: { padding: wide() ? { top: 10, bottom: 10, left: 330, right: 395 } : { top: 56, bottom: 78, left: 8, right: 8 } },
     maxBounds: [[15, 39.5], [24, 45.5]], maxZoom: 17, dragRotate: false, pitchWithRotate: false, attributionControl: false,
     // the two fonts of the place names are kept with the app, so names also show without internet
     transformRequest: (url, type) => { const m = type === "Glyphs" && decodeURIComponent(url).match(/\/(Noto Sans (?:Regular|Bold))\/(0-255|256-511)\.pbf/); return { url: m ? new URL(`lib/fonts/${m[1]}/${m[2]}.pbf`, location.href).href : url }; },
@@ -345,6 +346,10 @@ async function start() {
       line(`road${k}c`, "roads", "#fff", [w[0] + 1.2, w[1] + 2], { filter }); line(`road${k}`, "roads", c, w, { filter });
     }
     line("rail", "rail", "#111", [1.2, 3], {}, [3, 1.5]);
+    // hides the neighbouring countries and the sea; the borders stay above it
+    map.addSource("outside", { type: "geojson", data: feature("Polygon", [[[0, 30], [40, 30], [40, 56], [0, 56], [0, 30]], ...country.map(p => p[0])]) });
+    map.addLayer({ id: "outside", type: "fill", source: "outside", paint: { "fill-color": "#eef0ec", "fill-antialias": false } });
+    map.moveLayer("mun");
     map.addSource("route", { type: "geojson", data: collection([]) });
     map.addSource("stops", { type: "geojson", data: collection([]) });
     map.addLayer({ id: "routecase", type: "line", source: "route", layout: round, paint: { "line-color": "#fff", "line-width": 8 } });

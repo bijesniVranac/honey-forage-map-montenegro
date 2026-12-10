@@ -77,7 +77,7 @@ def lab(field, sz, bold=False, isx=False, dist=.8, buf=.8, col=INK):
     return s
 fill = lambda c, o="no", w="0.2": QgsFillSymbol.createSimple({"color": c, "outline_style": o, "outline_color": "#444444", "outline_width": w})
 mask = vec(GP + "municipalities", "mask", QgsInvertedPolygonRenderer(single(fill("white"))))
-SEATS = "','".join(["Herceg Novi", "Plav", "Rožaje", "Andrijevica", "Berane", "Podgorica", "Bar", "Bijelo Polje", "Budva", "Cetinje", "Danilovgrad", "Kolašin", "Kotor", "Mojkovac", "Nikšić", "Pljevlja", "Plužine", "Tivat", "Ulcinj - Ulqin", "Šavnik", "Žabljak", "Gusinje", "Petnjica", "Tuzi"])
+SEATS = "','".join(["Herceg Novi", "Plav", "Rožaje", "Andrijevica", "Berane", "Podgorica", "Bar", "Bijelo Polje", "Budva", "Cetinje", "Danilovgrad", "Kolašin", "Kotor", "Mojkovac", "Nikšić", "Pljevlja", "Plužine", "Tivat", "Ulcinj", "Šavnik", "Žabljak", "Gusinje", "Petnjica", "Tuzi"])
 def mk(size): return QgsMarkerSymbol.createSimple({"name": "square", "color": "white", "outline_color": "#111111", "outline_width": "0.3", "size": str(size)})
 def borders(w): return single(QgsFillSymbol.createSimple({"style": "no", "outline_color": "#444444", "outline_width": str(w)}))
 muA1 = vec(GP + "municipalities", "borders A1", borders(.45)); muA4 = vec(GP + "municipalities", "borders A4", borders(.2))

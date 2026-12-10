@@ -50,6 +50,10 @@ png(OUT / "grid.png", [np.vstack([grid[i], grid[i + 3], grid[i + 6], bits >> 8 *
 r5 = lambda v: round(float(v), 4)
 mp = gpd.read_file(GPKG, layer="forage_pressure"); mp["geometry"] = mp.geometry.simplify_coverage(120) if hasattr(mp.geometry, "simplify_coverage") else mp.simplify(120)
 w = mp[["name", "hives", "rel_pressure", "geometry"]].to_crs(4326); w.to_file(OUT / "municipalities.geojson", driver="GeoJSON", COORDINATE_PRECISION=4)
+# outline of the country, used by the app to hide everything outside it
+cn = mp.geometry.union_all().buffer(0); cn = [list(p.exterior.coords) for p in gpd.GeoSeries([cn], crs=mp.crs).explode().to_crs(4326)]
+cn = [[[r5(a), r5(b)] for a, b, *_ in q] for q in cn]; print("country parts", len(cn), sum(map(len, cn)), "points")
+json.dump([[q] for q in cn], open(OUT / "country.json", "w", encoding="utf8"), separators=(",", ":"))
 st = gpd.read_file(GPKG, layer="apiary_sites"); st = st[st.site_id <= 40].to_crs(4326); ml = [f"forage_{m:02d}" for m in MONTHS]
 json.dump([dict(id=int(s.site_id), p=s.nearest_place, o=s.municipality, e=int(s.elevation), c=[r5(s.geometry.x), r5(s.geometry.y)], f=[int(s[k]) for k in ml]) for _, s in st.iterrows()], open(OUT / "sites.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 pl = gpd.read_file(PRO / "osm_reference.gpkg", layer="places"); pl = pl[pl.category.isin(["grad", "selo", "zaselak"])].to_crs(4326); pl["o"] = pl.category.map({"grad": 0, "selo": 1, "zaselak": 2}); pl["name"] = pl.name.replace({"Petrovac na Moru": "Petrovac"})
