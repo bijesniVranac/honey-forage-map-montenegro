@@ -15,7 +15,7 @@ const CREDIT_SHORT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023) i drugi |
 const FORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSchSv-GftAfiKZv9qsUYSjjfzu5t_suiFFa2vyz2EoiveCclA/viewform", loc: "763528597", place: "864937445", mun: "952975674",
   // the Apps Script web app that reads the answers sheet (setupLiveMap in methods/create_google_form.gs): new
   // apiaries show at once. It sends only what beekeepers allowed to publish. Empty: only data2/apiaries.json.
-  live: "" };
+  live: "https://script.google.com/macros/s/AKfycbzz96ZwMPM4dfidkYLv-ZKnn18Fl287CS8xCJe_afIEpriu9J58ajlMnYz47yvh--Sc/exec" };
 const today = new Date().getMonth() + 1;
 let month = today >= 4 ? today : 6;                    // January-March: start with June
 let map, meta, places, sites, routes, muns, country, grid, roads, parks, hives, finds, marker, spot = null, town = null, ready = false;
