@@ -14,7 +14,7 @@ Keep this list in step with `docs/sources.js` (web app) and `scripts/15_print_ma
 | Flowering check | FloraVeg.EU | facts cited |
 | Land cover | ESA WorldCover 10 m 2021 v200, © ESA WorldCover project 2021, contains modified Copernicus Sentinel data | CC BY 4.0 |
 | Forest type 2019, 100 m (CGLS-LC100) | zenodo.org/records/3939050, via scripts/05_forest_type.py | CC BY 4.0 |
-| Elevation | Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved | Copernicus DEM licence |
+| Elevation (also the start-map elevation tints and hillshade, scripts/19_hypsometry.py) | Copernicus DEM GLO-30, © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved | Copernicus DEM licence |
 | Species occurrences | GBIF.org, 1,239 records, 19 datasets, downloaded 2026-12-10; mainly iNaturalist (10.15468/ab3s5x), Pl@ntNet (10.15468/mma2ec, 10.15468/gtebaa), Observation.org (10.15468/5nilie) | CC BY / CC BY-NC, see the licence column |
 | Start of season check | Copernicus Land Monitoring Service, HR-VPP | free and open |
 | Municipalities (25) | OpenStreetMap via Overpass API | ODbL 1.0 |

@@ -13,7 +13,7 @@ const SOURCES = [
   ["Zemljište i teren", [
     ["ESA WorldCover 10 m 2021 v200", "Šume, livade, žbunje i njive. © ESA WorldCover project 2021, sadrži izmijenjene podatke Copernicus Sentinel. Licenca CC BY 4.0.", "https://esa-worldcover.org"],
     ["Copernicus Global Land Service, LC100 2019 (tip šume)", "Razdvajanje četinara i lišćara. Licenca CC BY 4.0.", "https://zenodo.org/records/3939050"],
-    ["Copernicus DEM GLO-30", "Visina, nagib i strana terena. © DLR e.V. 2010–2014 i © Airbus Defence and Space GmbH 2014–2018, obezbijeđeno preko programa COPERNICUS Evropske unije i ESA; sva prava zadržana.", "https://dataspace.copernicus.eu"]
+    ["Copernicus DEM GLO-30", "Visina, nagib i strana terena, i boje nadmorske visine sa sjenčenjem reljefa na početnoj karti (0–2500 m). © DLR e.V. 2010–2014 i © Airbus Defence and Space GmbH 2014–2018, obezbijeđeno preko programa COPERNICUS Evropske unije i ESA; sva prava zadržana.", "https://dataspace.copernicus.eu"]
   ]],
   ["Provjera karte", [
     ["GBIF.org, nalazi ključnih vrsta u Crnoj Gori (preuzeto 10.12.2026)", "1.239 nalaza iz 19 zbirki, najviše iNaturalist (doi.org/10.15468/ab3s5x), Pl@ntNet (10.15468/mma2ec i 10.15468/gtebaa) i Observation.org (10.15468/5nilie). Korišćeno za provjeru i podešavanje karte i za prikaz nalaza u sloju „Gdje raste biljka“. Licence CC BY 4.0 i CC BY-NC 4.0.", "https://www.gbif.org"],

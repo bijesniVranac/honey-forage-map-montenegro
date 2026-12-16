@@ -219,7 +219,7 @@ const ALL = LAYERS.flatMap(g => g[1]), IDS = Object.fromEntries(ALL.map(l => [l[
 ALL.forEach(l => { STATE[l[0]] ??= false; });
 const FIVE = [["#004529", "odlična"], ["#238443", "dobra"], ["#78c679", "srednja"], ["#d9f0a3", "slaba"], ["#ffffd4", "vrlo slaba"]];
 const SURFACES = {
-  base: ["Karta sa putevima i mjestima", []],
+  base: ["Karta sa putevima i mjestima", [["#e9e3dc", "2500 m"], ["#a3694f", "2000 m"], ["#cf9566", "1500 m"], ["#eccb8a", "1000 m"], ["#e7e8a8", "600 m"], ["#a3c47c", "200 m"], ["#6f9f62", "0 m (more)"]]],
   forage: ["Jačina paše po mjesecu", FIVE],
   season: ["Paša za cijelu sezonu", FIVE],
   best: ["Najbolji mjesec za pašu", [["#fde725", "april"], ["#90d743", "maj"], ["#35b779", "jun"], ["#21918c", "jul"], ["#31688e", "avgust"], ["#443983", "septembar"], ["#440154", "oktobar"]]],
@@ -272,14 +272,14 @@ function surfaceUrl() { return surface === "forage" ? imageUrl(month) : surface 
 function drawLegend() {
   const [t, list] = SURFACES[surface];
   $("#legendtitle").textContent = surface === "plant" && meta ? "Biljka: " + meta.species[plant].n : surface === "forage" ? "Jačina paše" : t;
-  $("#legendlist").innerHTML = surface === "base" ? `<li class="hint">Pomjeri mjesec na dnu da vidiš jačinu paše.</li>` : list.map(([c, w]) => `<li><i class="${c === "dot" ? "dot" : ""}" style="background:${c === "dot" ? "#c51b7d" : c}"></i>${w}</li>`).join("");
+  $("#legendlist").innerHTML = (surface === "base" ? `<li class="hint">Nadmorska visina:</li>` : "") + list.map(([c, w]) => `<li><i class="${c === "dot" ? "dot" : ""}" style="background:${c === "dot" ? "#c51b7d" : c}"></i>${w}</li>`).join("") + (surface === "base" ? `<li class="hint">Pomjeri mjesec na dnu da vidiš jačinu paše.</li>` : "");
 }
 function setSurface(s) {
   surface = s; drawLegend();
   if (!ready) return;
   const picture = !["none", "pressure", "base"].includes(s);
   if (picture) map.getSource("forage").updateImage({ url: surfaceUrl() });
-  showBackground();
+  showBackground(); map.setLayoutProperty("relief", "visibility", s === "base" ? "visible" : "none");
   map.setLayoutProperty("forage", "visibility", picture ? "visible" : "none"); map.setLayoutProperty("pressure", "visibility", s === "pressure" ? "visible" : "none");
   map.setFilter("finds", s === "plant" ? ["==", ["get", "s"], plant] : null);
   applyLayers();
@@ -350,7 +350,8 @@ async function addStyle(url, prefix) {
   // only Montenegro is shown: lettering outside it is left out, the rest is under the "outside" layer
   const inside = ["within", { type: "MultiPolygon", coordinates: country }];
   const on = prefix === "b" ? surface === "base" : surface !== "base";
-  st.layers.filter(l => l.type !== "fill-extrusion" && l.type !== "background").forEach(l => {
+  // under the elevation tints the land cover of the background map is left out
+  st.layers.filter(l => l.type !== "fill-extrusion" && l.type !== "background" && !(prefix === "b" && /^(natural_earth|landcover_|park$)/.test(l.id))).forEach(l => {
     const id = prefix + l.id;
     if (l.type === "symbol") l.filter = l.filter ? ["all", l.filter, inside] : inside;
     if (/^label_(village|other|town|city)/.test(l.id)) baseLabels.push([id, l.filter, ["!", inside]]);   // the app draws its own place names
@@ -405,6 +406,9 @@ async function start() {
   if (wide()) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
   map.once("style.load", () => {          // do not wait for background tiles: the forage map must show on a weak signal
     const off = { visibility: "none" }, round = { ...off, "line-cap": "round", "line-join": "round" };
+    // elevation tints of the start view, as on old printed maps (scripts/19_hypsometry.py)
+    map.addSource("relief", { type: "image", url: "data2/relief.jpg", coordinates: meta.corners });
+    map.addLayer({ id: "relief", type: "raster", source: "relief", layout: { visibility: surface === "base" ? "visible" : "none" }, paint: { "raster-fade-duration": 0 } });
     map.addSource("forage", { type: "image", url: imageUrl(month), coordinates: meta.corners });
     map.addLayer({ id: "forage", type: "raster", source: "forage", paint: { "raster-opacity": .75, "raster-fade-duration": 0 } });
     map.addSource("mun", { type: "geojson", data: muns });
