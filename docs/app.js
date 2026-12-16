@@ -376,7 +376,7 @@ function showBackground() {
 }
 // place names in Latin script only
 function latinNames(style) {
-  style.layers.forEach(l => { if (l.type === "symbol" && JSON.stringify(l.layout?.["text-field"] ?? "").includes("name")) l.layout["text-field"] = ["let", "n", ["to-string", ["coalesce", ["get", "name:sr-Latn"], ["get", "name:latin"], ["get", "name"]]], ["case", ["all", ["in", "Ulcinj", ["var", "n"]], ["in", "Ulqin", ["var", "n"]], ["!", ["in", "Ulcinjsk", ["var", "n"]]]], "Ulcinj", ["var", "n"]]]; });
+  style.layers.forEach(l => { if (l.type === "symbol" && JSON.stringify(l.layout?.["text-field"] ?? "").includes("name")) l.layout["text-field"] = ["let", "n", ["to-string", ["coalesce", ["get", "name:sr-Latn"], ["get", "name:latin"], ["get", "name"]]], ["case", ["all", ["in", "Ulcinj", ["var", "n"]], ["in", "Ulqin", ["var", "n"]], ["!", ["in", "Ulcinjsk", ["var", "n"]]]], "Ulcinj", ["let", "i", ["index-of", " - ", ["var", "n"]], ["case", [">", ["var", "i"], 0], ["slice", ["var", "n"], 0, ["var", "i"]], ["var", "n"]]]]]; });
   return style;
 }
 function loadGrid() {

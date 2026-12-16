@@ -56,7 +56,7 @@ cn = [[[r5(a), r5(b)] for a, b, *_ in q] for q in cn]; print("country parts", le
 json.dump([[q] for q in cn], open(OUT / "country.json", "w", encoding="utf8"), separators=(",", ":"))
 st = gpd.read_file(GPKG, layer="apiary_sites"); st = st[st.site_id <= 40].to_crs(4326); ml = [f"forage_{m:02d}" for m in MONTHS]
 json.dump([dict(id=int(s.site_id), p=s.nearest_place, o=s.municipality, e=int(s.elevation), c=[r5(s.geometry.x), r5(s.geometry.y)], f=[int(s[k]) for k in ml]) for _, s in st.iterrows()], open(OUT / "sites.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
-pl = gpd.read_file(PRO / "osm_reference.gpkg", layer="places"); pl = pl[pl.category.isin(["grad", "selo", "zaselak"])].to_crs(4326); pl["o"] = pl.category.map({"grad": 0, "selo": 1, "zaselak": 2}); pl["name"] = pl.name.replace({"Petrovac na Moru": "Petrovac"})
+pl = gpd.read_file(PRO / "osm_reference.gpkg", layer="places"); pl = pl[pl.category.isin(["grad", "selo", "zaselak"])].to_crs(4326); pl["o"] = pl.category.map({"grad": 0, "selo": 1, "zaselak": 2}); pl["name"] = pl.name.str.split(" - ").str[0].str.replace("Ċ", "Ć").replace({"Petrovac na Moru": "Petrovac"})  # Montenegrin name only
 pl = pl.sort_values(["o", "name"]).drop_duplicates(["name", "municipality"]); mi = sorted(pl.municipality.unique())
 json.dump(dict(m=mi, p=[[n, mi.index(o), r5(g.x), r5(g.y), int(k)] for n, o, g, k in zip(pl.name, pl.municipality, pl.geometry, pl.o)]), open(OUT / "places.json", "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 rt = gpd.read_file(GPKG, layer="migration_routes"); rt["geometry"] = rt.simplify(150); rt = rt.to_crs(4326); plans = pd.read_csv(PRO / "migration_plans.csv", encoding="utf-8-sig").set_index("town")
