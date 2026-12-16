@@ -12,7 +12,7 @@ const wide = () => innerWidth >= 800;
 const CREDIT_SHORT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023) i drugi | <a href="#izvori" id="creditlink"><b>Svi izvori</b></a>';
 // The Google Form where beekeepers add their apiary (methods/google_form.md). The entry ids let the map
 // fill in the location, the place and the municipality. While url is empty, the "Dodaj pčelinjak" parts stay hidden.
-const FORM = { url: "", loc: "", place: "", mun: "" };
+const FORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSchSv-GftAfiKZv9qsUYSjjfzu5t_suiFFa2vyz2EoiveCclA/viewform", loc: "763528597", place: "864937445", mun: "952975674" };
 const today = new Date().getMonth() + 1;
 let month = today >= 4 ? today : 6;                    // January-March: start with June
 let map, meta, places, sites, routes, muns, country, grid, roads, parks, hives, finds, marker, spot = null, town = null, ready = false;
