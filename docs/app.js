@@ -10,6 +10,9 @@ const COAST = ["Bar", "Budva", "Herceg Novi", "Kotor", "Tivat", "Ulcinj"];
 const CREDIT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023), ESA WorldCover, Copernicus, CGLS, GBIF, OpenStreetMap, MONSTAT | <a href="#izvori" id="creditlink">Svi izvori</a>';
 const wide = () => innerWidth >= 800;
 const CREDIT_SHORT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023) i drugi | <a href="#izvori" id="creditlink"><b>Svi izvori</b></a>';
+// The Google Form where beekeepers add their apiary (methods/google_form.md). The entry ids let the map
+// fill in the location, the place and the municipality. While url is empty, the "Dodaj pčelinjak" parts stay hidden.
+const FORM = { url: "", loc: "", place: "", mun: "" };
 const today = new Date().getMonth() + 1;
 let month = today >= 4 ? today : 6;                    // January-March: start with June
 let map, meta, places, sites, routes, muns, country, grid, roads, parks, hives, finds, marker, spot = null, town = null, ready = false;
@@ -36,7 +39,7 @@ document.querySelectorAll("[data-size]").forEach(s => fetch(s.closest("a").href,
 
 document.addEventListener("click", e => {
   const t = e.target, o = t.closest("[data-open]"), m = t.closest("[data-m]");
-  if (o) { const d = $("#" + o.dataset.open); d.showModal(); d.scrollTop = 0; if (o.textContent.includes("Svi izvori")) $("#izvori").scrollIntoView(); }
+  if (o) { o.closest("dialog")?.close(); const d = $("#" + o.dataset.open); d.showModal(); d.scrollTop = 0; if (o.textContent.includes("Svi izvori")) $("#izvori").scrollIntoView(); }
   if (t.id === "creditlink") { e.preventDefault(); $("#about").showModal(); $("#izvori").scrollIntoView(); }
   if (t.matches("dialog .close")) t.closest("dialog").close();
   if (t.matches("#card .close")) closeCard();
@@ -93,12 +96,60 @@ function closeCard() {
   history.replaceState(null, "", location.pathname + location.search);
 }
 function card(html) { const c = $("#card"); c.innerHTML = `<button type="button" class="close" aria-label="Zatvori">✕</button>${html}`; c.hidden = false; $("#layers").hidden = true; }
+
+// ---------- beekeepers add their apiary
+let picking = false;                                   // the next tap on the map chooses the apiary's place
+function formUrl(s) {
+  if (!FORM.url || !s) return FORM.url;
+  const q = new URLSearchParams({ usp: "pp_url" }), pl = nearestPlace(s.lng, s.lat), mu = municipalityAt(s.lng, s.lat);
+  if (FORM.loc) q.set(`entry.${FORM.loc}`, `${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}`);
+  if (FORM.place && pl.km < 3) q.set(`entry.${FORM.place}`, pl.name);
+  if (FORM.mun && mu) q.set(`entry.${FORM.mun}`, mu.name);
+  return `${FORM.url}?${q}`;
+}
+const addLink = (s, main) => FORM.url ? `<div class="row"><a class="${main ? "main" : ""}" href="${esc(formUrl(s))}" target="_blank" rel="noopener"><span aria-hidden="true">➕</span>&nbsp;Prijavi pčelinjak na ovom mjestu</a></div>` : "";
+if (FORM.url) {
+  $("#addbtn").hidden = false; document.querySelectorAll(".addinfo").forEach(e => { e.hidden = false; });
+  $("#addform").href = FORM.url;
+}
+$("#addpick").onclick = () => { $("#add").close(); picking = true; closeCard(); closeLayers(); toast("Dodirni mjesto pčelinjaka na karti. Približi kartu prstima da budeš precizniji."); };
+$("#addhere").onclick = () => {
+  $("#add").close();
+  if (!navigator.geolocation) return toast("Ovaj telefon ne daje lokaciju.");
+  toast("Tražim tvoju lokaciju…"); picking = true;
+  navigator.geolocation.getCurrentPosition(p => { $("#toast")?.remove(); goTo(p.coords.longitude, p.coords.latitude); },
+    () => { picking = false; toast("Lokacija nije dostupna. Uključi lokaciju ili izaberi mjesto na karti."); }, { enableHighAccuracy: true, timeout: 15000 });
+};
+
+// ---------- an apiary that a beekeeper has added
+const KIND = { pcelinjak: "Pčelinjak", gazdinstvo: "Poljoprivredno gazdinstvo" };
+const monthList = m => m === "1-12" ? "cijele godine" : m.split(",").map(n => MONTH[n]).join(", ");
+function apiaryCard(a) {
+  spot = null; marker?.remove();
+  const [lng, lat] = a.c;
+  card(`<h2>${esc(a.n)}</h2>
+    <p class="sub">${esc(KIND[a.t] || KIND.pcelinjak)}${a.p ? `, ${esc(a.p)}` : ""}${a.o ? `, opština ${esc(a.o)}` : ""}</p>
+    <p class="${a.v ? "sub" : "warn"}">${a.v ? "✓ Provjereno" : `Upisao pčelar ${esc(a.d ? a.d.split("-").reverse().join(".") + "." : "")}, još nije provjereno.`}</p>
+    ${a.a ? `<p class="sub">Lokacija je približna (oko 1 km).</p>` : ""}
+    ${a.k ? `<p><strong>Košnica:</strong> ${a.k}</p>` : ""}
+    ${a.h ? `<p>${a.h === "selidba" ? "Pčelar seli košnice; ovo je jedno od mjesta." : "Košnice su ovdje stacionarno."}</p>` : ""}
+    ${a.m ? `<p><strong>Košnice su ovdje:</strong> ${monthList(a.m)}</p>` : ""}
+    ${a.pr ? `<p><strong>Proizvodi:</strong></p><p class="tags">${a.pr.map(x => `<span>${esc(x)}</span>`).join("")}</p>` : ""}
+    ${a.s ? `<p>🍯 Prodaja na kućnom pragu</p>` : ""}
+    <div class="row">${a.tel ? `<a class="main" href="tel:${esc(a.tel.replace(/[^\d+]/g, ""))}">📞 ${esc(a.tel)}</a>` : ""}${a.web && /^https?:\/\//.test(a.web) ? `<a href="${esc(a.web)}" target="_blank" rel="noopener">Web</a>` : ""}</div>
+    <div class="row"><button type="button" id="apispot">Paša na ovom mjestu</button>${a.a ? "" : `<a href="https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}" target="_blank" rel="noopener">Otvori u navigaciji</a>`}</div>
+    <p class="sub">Podatke je upisao pčelar preko forme „Dodaj pčelinjak“.</p>`);
+  $("#apispot").onclick = () => showSpot({ lng, lat }, true);
+  $("#card").focus({ preventScroll: true });
+}
+
 function showSpot(s, focus) {
   const keep = spot === s ? $("#card").scrollTop : 0;
   spot = s;
   const d = valuesAt(s.lng, s.lat), pl = nearestPlace(s.lng, s.lat), mu = municipalityAt(s.lng, s.lat);
   marker?.remove(); marker = new maplibregl.Marker({ color: "#b3261e" }).setLngLat([s.lng, s.lat]).addTo(map);
   if (!d) { card(`<h2>Ovdje nema podataka</h2><p>Dodirni mjesto na kopnu u Crnoj Gori.</p>`); return; }
+  const adding = picking; picking = false;
   const c = d.v.map(cls), k = month - 4, top = Math.max(...d.v);
   const best = d.v.map((v, i) => [v, i + 4]).filter(([v]) => v >= 20 && v >= top * .85).map(([, m]) => MONTH[m]);
   const blooms = x => x.a <= x.b ? x.a <= month && month <= x.b : month >= x.a || month <= x.b;
@@ -106,6 +157,7 @@ function showSpot(s, focus) {
   history.replaceState(null, "", `#${s.lat.toFixed(4)},${s.lng.toFixed(4)},${month}`);
   card(`<h2>${s.site ? `Predloženo mjesto br. ${s.site.id}` : pl.km < .3 ? esc(pl.name) : `Kod mjesta ${esc(pl.name)}`}</h2>
     <p class="sub">${s.site ? `kod mjesta ${esc(s.site.p)}, ${s.site.e} m, ${s.site.m ? `najbolje: ${MONTH[s.site.m]}, ` : ""}` : ""}opština ${esc(mu ? mu.name : pl.town)}</p>
+    ${adding ? `${addLink(s, true)}<p class="sub">Forma se otvara sa ovom lokacijom. Ako tačka nije dobra, zatvori karticu i dodirni tačnije mjesto.</p>` : ""}
     <h3>Jačina paše u ${IN_MONTH[month]}: ${WORD[c[k]]}</h3>${bees(c[k])}
     <div class="months">${c.map((n, i) => `<button type="button" data-m="${i + 4}" class="${i === k ? "on" : ""}" aria-label="${MONTH[i + 4]}: ${n} od 5">${SHORT[i + 4]}<b>${n}</b></button>`).join("")}</div>
     <p>${best.length ? `<strong>Najbolji mjeseci:</strong> ${best.join(", ")}` : "Paša je ovdje vrlo slaba tokom cijele sezone."}</p>
@@ -115,6 +167,7 @@ function showSpot(s, focus) {
     ${other.length ? `<details><summary>U drugim mjesecima (${other.length})</summary>${flowerList(other)}</details>` : ""}
     ${mu ? `<p class="sub">Košnica u opštini: ${Number(mu.hives).toLocaleString("de-DE")} (popis 2024). U odnosu na pašu, to je ${pressure(mu.rel_pressure)}.</p>` : ""}
     <div class="row"><button type="button" class="main" id="share">Podijeli lokaciju</button><a href="https://www.google.com/maps/dir/?api=1&destination=${s.lat.toFixed(5)},${s.lng.toFixed(5)}" target="_blank" rel="noopener">Otvori u navigaciji</a></div>
+    ${adding ? "" : addLink(s)}
     <p class="sub">Ovo je procjena. Izvori: Atlas medonosnih biljaka Crne Gore (2023) i drugi.</p><button type="button" class="link" style="padding:0" data-open="about">Svi izvori podataka</button>`);
   $("#card").scrollTop = keep;
   $("#share").onclick = async () => {
@@ -154,7 +207,7 @@ const STATE = { mun: true };
 const LAYERS = [                                       // key, name, sign, colour, map layers
   ["Mjesta", [["town", "Gradovi", "dot", "#222", ["town", "towndot"]], ["village", "Sela", "dot small", "#222", ["village", "villagedot"]], ["hamlet", "Zaseoci", "dot small", "#777", ["hamlet", "hamletdot"]], ["quarter", "Gradska naselja", "dot small", "#6a51a3", ["quarter", "quarterdot"]], ["locality", "Lokaliteti", "dot small", "#a6761d", ["locality", "localitydot"]]]],
   ["Putevi", [["road1", "Auto-put", "line", "#08306b", ["road1", "road1c"]], ["road2", "Magistralni putevi", "line", "#cb181d", ["road2", "road2c"]], ["road3", "Regionalni putevi", "line", "#f16913", ["road3", "road3c"]], ["road4", "Lokalni putevi", "line thin", "#111"], ["road5", "Ulice i prilazni putevi", "line thin", "#737373"], ["road7", "Makadam i kolski putevi", "line dash", "#7f3b08"], ["rail", "Željeznica", "line dash", "#111"]]],
-  ["Pčelarstvo", [["sites", "Mjesta za pčelinjak", "dot", "#d7301f"], ["sites2", "Mjesta dobra samo u jednom mjesecu", "dot", "#fdae61"], ["route", "Selidba kroz sezonu", "line", "#762a83", ["route", "routecase", "stops"]], ["hives", "Broj košnica po opštinama", "", ""], ["finds", "Nalazi sve 22 biljke (GBIF)", "dot", "#c51b7d"]]],
+  ["Pčelarstvo", [["sites", "Mjesta za pčelinjak", "dot", "#d7301f"], ["sites2", "Mjesta dobra samo u jednom mjesecu", "dot", "#fdae61"], ["route", "Selidba kroz sezonu", "line", "#762a83", ["route", "routecase", "stops"]], ["apiaries", "Pčelinjaci koje su upisali pčelari", "dot", "#8c2d04"], ["hives", "Broj košnica po opštinama", "", ""],["finds", "Nalazi sve 22 biljke (GBIF)", "dot", "#c51b7d"]]],
   ["Vode i priroda", [["water", "Rijeke i jezera", "line", "#2b7bba", ["water2", "waterway2"]], ["springs", "Izvori, česme i bunari", "dot small", "#2b7bba"], ["parks", "Nacionalni parkovi", "line", "#8c510a", ["parks", "parksline", "parksname"]]]],
   ["Granice", [["mun", "Granice opština", "line thin", "#333"]]]
 ];
@@ -174,13 +227,15 @@ const SURFACES = {
   aspect: ["Strana terena", [["#d73027", "jug (prisoje)"], ["#fdae61", "zapad"], ["#fee090", "istok"], ["#4575b4", "sjever (osoje)"], ["#d9d9d9", "ravno"]]],
   none: ["Bez boja", []]
 };
-const LAZY = { road4: "roads_local.geojson", road5: "roads_street.geojson", road7: "roads_track.geojson", rail: "rail.geojson", springs: "springs.json", quarter: "places2.json", locality: "places2.json", sites2: "sites2.json" };
+const LAZY = { road4: "roads_local.geojson", road5: "roads_street.geojson", road7: "roads_track.geojson", rail: "rail.geojson", springs: "springs.json", quarter: "places2.json", locality: "places2.json", sites2: "sites2.json", apiaries: "apiaries.json" };
 const dots = (list, f) => collection(list.map(f));
 const CONVERT = {
-  springs: d => dots(d, p => feature("Point", p)), sites2: d => { sites2 = d; return dots(d, x => feature("Point", x.c, { id: x.id })); },
+  springs: d => dots(d, p => feature("Point", p)),
+  apiaries: d => { apiaries = d; if (!d.length) toast(FORM.url ? "Još niko nije upisao pčelinjak. Budite prvi: „Dodaj pčelinjak“ gore." : "Još nema upisanih pčelinjaka."); return dots(d, x => feature("Point", x.c, { id: x.id, v: x.v ? 1 : 0 })); },
+  sites2: d => { sites2 = d; return dots(d, x => feature("Point", x.c, { id: x.id })); },
   quarter: d => dots(d.filter(p => p[3] === 3), p => feature("Point", [p[1], p[2]], { n: p[0] })), locality: d => dots(d.filter(p => p[3] === 4), p => feature("Point", [p[1], p[2]], { n: p[0] }))
 };
-let sites2 = [], baseLabels = [];
+let sites2 = [], apiaries = [], baseLabels = [];
 let surface = "forage", plant = 0;
 function applyLayers() {
   for (const k in STATE) IDS[k].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", (k === "finds" ? STATE.finds || surface === "plant" : STATE[k]) ? "visible" : "none"));
@@ -195,7 +250,7 @@ function setLayer(k, on) {
   STATE[k] = on; applyLayers();
   if (on && LAZY[k] && !loaded[k]) {                                     // bigger files are fetched only when asked for
     loaded[k] = true; toast("Učitavam…");
-    getJSON("data2/" + LAZY[k]).then(d => { map.getSource(k).setData(CONVERT[k] ? CONVERT[k](d) : d); $("#toast")?.remove(); })
+    getJSON("data2/" + LAZY[k]).then(d => { $("#toast")?.remove(); map.getSource(k).setData(CONVERT[k] ? CONVERT[k](d) : d); })
       .catch(() => { loaded[k] = false; setLayer(k, false); toast("Podaci se nisu učitali. Provjeri internet."); });
   } else if (on && k === "sites") toast("Dodirni crvenu tačku za podatke o mjestu.");
 }
@@ -368,6 +423,8 @@ async function start() {
     const small = (id, color) => { map.addLayer({ id: id + "dot", type: "circle", source: id, layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 1, 12, 3], "circle-color": color } }); label(id, id, "Noto Sans Regular", [10, 13], color, { ...off, ...around }); };
     small("locality", "#6b4a0f"); small("hamlet", "#555"); small("quarter", "#54278f");
     map.addLayer({ id: "springs", type: "circle", source: "springs", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 1.5, 12, 5], "circle-color": "#2b7bba", "circle-stroke-color": "#fff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0, 10, 1] } });
+    // apiaries the beekeepers added: a honeycomb-brown dot, with a lighter ring while not yet checked
+    map.addLayer({ id: "apiaries", type: "circle", source: "apiaries", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 5, 12, 9], "circle-color": "#8c2d04", "circle-stroke-color": ["case", ["==", ["get", "v"], 1], "#fff", "#f2a900"], "circle-stroke-width": 2.5 } });
     map.addLayer({ id: "sites2", type: "circle", source: "sites2", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 6, 12, 11], "circle-color": "#fdae61", "circle-stroke-color": "#222", "circle-stroke-width": 1.5 } });
     map.addLayer({ id: "villagedot", type: "circle", source: "village", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 1, 12, 3.5], "circle-color": "#222", "circle-stroke-color": "#fff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0, 10, 1] } });
     map.addLayer({ id: "towndot", type: "circle", source: "town", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 2.5, 12, 5], "circle-color": "#fff", "circle-stroke-color": "#222", "circle-stroke-width": 1.8 } });
@@ -377,7 +434,8 @@ async function start() {
     label("town", "town", "Noto Sans Bold", [12, 18], "#111", { ...off, ...around, "symbol-sort-key": ["get", "o"] });
     map.on("click", e => {
       const p = e.point, box = [[p.x - 16, p.y - 16], [p.x + 16, p.y + 16]];
-      const hit = map.queryRenderedFeatures(box, { layers: ["sites", "sites2"] })[0];       // hidden layers are not hit
+      const hit = map.queryRenderedFeatures(box, { layers: picking ? ["sites", "sites2"] : ["apiaries", "sites", "sites2"] })[0];   // hidden layers are not hit
+      if (hit?.layer.id === "apiaries") { const a = apiaries.find(x => x.id === hit.properties.id); if (a) return apiaryCard(a); }
       const s = hit && [...sites, ...sites2].find(x => x.id === hit.properties.id);
       showSpot(s ? { lng: s.c[0], lat: s.c[1], site: s } : { lng: e.lngLat.lng, lat: e.lngLat.lat }, true);
       if (!wide()) map.easeTo({ center: [spot.lng, spot.lat], offset: [0, -map.getContainer().clientHeight * .24] });   // keep the place visible above the card

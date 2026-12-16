@@ -22,6 +22,7 @@ Keep this list in step with `docs/sources.js` (web app) and `scripts/15_print_ma
 | Locator map | Natural Earth | public domain |
 | Beehives by municipality | MONSTAT, Agricultural Census 2024, final results, release 103/2025, Table 25 | source cited |
 | Apiary distance rules | Pravilnik 320-1882/15-4 (4 Feb 2016), Art. 5, faolex.fao.org/docs/pdf/mne167865.pdf | rules cited |
+| Apiaries added by beekeepers (web layer) | Beekeepers' own answers to the Google Form "Dodaj pčelinjak" (from December 2026), processed by scripts/18_apiary_submissions.py; places without coordinates geocoded with Nominatim, © OpenStreetMap contributors | published only as the beekeeper allowed; ODbL 1.0 for Nominatim results |
 | Web background map | OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors | attribution shown on the map |
 | Software | QGIS, MapLibre GL JS (BSD-3) | |
 | Map lettering | Noto Sans, from OpenFreeMap | SIL Open Font License |

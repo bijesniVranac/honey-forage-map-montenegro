@@ -25,7 +25,8 @@ const SOURCES = [
   ]],
   ["Pčelarstvo", [
     ["MONSTAT, Popis poljoprivrede 2024, konačni rezultati, saopštenje 103/2025, tabela 25", "Broj košnica po opštinama.", "https://www.monstat.org/uploads/files/popis%20poljoprivrede%202024/Saop%C5%A1tenje%20PP2024_CG.pdf"],
-    ["Pravilnik broj 320-1882/15-4 od 4. februara 2016, član 5", "Najmanja udaljenost pčelinjaka od puteva, industrije i turističkih objekata.", "https://faolex.fao.org/docs/pdf/mne167865.pdf"]
+    ["Pravilnik broj 320-1882/15-4 od 4. februara 2016, član 5", "Najmanja udaljenost pčelinjaka od puteva, industrije i turističkih objekata.", "https://faolex.fao.org/docs/pdf/mne167865.pdf"],
+    ["Prijave pčelara i gazdinstava (Google forma „Dodaj pčelinjak“, od decembra 2026)", "Sloj „Pčelinjaci koje su upisali pčelari“. Podatke upisuju sami pčelari i objavljujemo samo ono što su dozvolili; dok na kartici ne piše „Provjereno“, podaci nisu provjereni. Kad u prijavi nema koordinata, mjesto je nađeno preko servisa Nominatim (© OpenStreetMap saradnici, ODbL 1.0) i označeno kao približno.", "https://nominatim.org"]
   ]],
   ["Podloga i programi", [
     ["OpenFreeMap, © OpenMapTiles, podaci © OpenStreetMap saradnici", "Podloga na ovoj karti.", "https://openfreemap.org"],

@@ -101,3 +101,10 @@ dialog li{margin:6px 0}
 @media(max-width:799px){#legend:has(~ #layers:not([hidden])){display:none}}
 @media(min-width:800px){#layersbtn{left:370px;right:auto;top:8px;min-height:48px}}
 #layers label[for=surface]{display:block;margin-top:10px}
+nav button.add{background:var(--honey);color:var(--ink);text-decoration:none;border-radius:10px;font-weight:700;margin:4px 0;padding:0 12px;min-height:40px}
+.row.col{flex-direction:column}
+.row.col a,.row.col button{flex:0 0 auto}
+.warn{background:#fff4d6;border-left:4px solid var(--honey);padding:6px 10px;border-radius:6px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:#fff}
+@media(max-width:799px){nav{flex-wrap:wrap;row-gap:0}nav button{white-space:nowrap;padding:0 6px;font-size:15px;min-height:40px}nav button.add{padding:0 10px}}

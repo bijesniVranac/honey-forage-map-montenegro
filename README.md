@@ -61,6 +61,17 @@ Print maps: [A1 main map](docs/download/medonosna_karta_A1.pdf) and [A4 monthly 
 - Only 22 plants are counted. From October to December, cold and rain often keep bees from flying.
 - Existing apiaries, land ownership and forage across the border are not included.
 
+## Beekeepers add their apiaries
+
+Beekeepers and farms can add their apiary through a Google Form: the "Dodaj pčelinjak" button in the web app, or the button on a place's card, which opens the form with the location, village and municipality already filled in. Each beekeeper chooses whether the location is shown exactly, approximately (about 1 km) or not at all; the contact e-mail is never published.
+
+1. **Create the form once.** Run [methods/create_google_form.gs](methods/create_google_form.gs) in Google Apps Script (steps at the top of the file). It creates the form and its response sheet and prints a `FORM = {...}` line that goes into `docs/app.js`. The questions are listed in [methods/google_form.md](methods/google_form.md). Until `FORM.url` is set, the app hides the button.
+2. **Download the answers.** In the response sheet: File → Download → CSV, saved in `data/raw/forms/` (not in this repository).
+3. **Run the script.** `python scripts/18_apiary_submissions.py` (plain Python 3). It finds each location (coordinates or a Google Maps link from the form, else the village through Nominatim), drops points outside Montenegro, flags possible duplicates and writes the public layer `docs/data2/apiaries.json` and a report in `data/raw/forms/`.
+4. **Check and publish.** New entries are shown as "not yet checked". In the private table `data/raw/forms/pcelinjaci_pregled.csv` set `status` to `provjereno` or `odbijeno`, run the script again, then commit `docs/data2/apiaries.json` and push.
+
+Test: `python scripts/18_apiary_submissions.py methods/google_form_test.csv` (seven sample answers: three on the map, one hidden, one duplicate, one outside Montenegro, one without consent). Delete `data/raw/forms/` and reset `docs/data2/apiaries.json` to `[]` afterwards.
+
 ## How it was made
 
 Made by [bijesniVranac](https://github.com/bijesniVranac) together with Claude, which ran QGIS 3.44 through the QGIS MCP server and wrote the Python scripts and the web app (MapLibre GL JS).
@@ -71,4 +82,4 @@ Code: [MIT licence](LICENSE). Data stay under the licences of their sources; der
 
 ## Kratko na crnogorskom
 
-Medonosna karta Crne Gore pokazuje gdje je i kada najbolja pčelinja paša, od aprila do decembra. Dodirni mjesto na [karti](https://bijesnivranac.github.io/honey-forage-map-montenegro/) i vidjećeš koliko je jaka paša i šta cvjeta u krugu od 3 km. Karta predlaže i mjesta za pčelinjak i selidbu košnica kroz sezonu. Glavni izvor je Atlas medonosnih biljaka Crne Gore (2023). Sve je procjena, a ne mjerenje.
+Medonosna karta Crne Gore pokazuje gdje je i kada najbolja pčelinja paša, od aprila do decembra. Dodirni mjesto na [karti](https://bijesnivranac.github.io/honey-forage-map-montenegro/) i vidjećeš koliko je jaka paša i šta cvjeta u krugu od 3 km. Karta predlaže i mjesta za pčelinjak i selidbu košnica kroz sezonu. Pčelari i gazdinstva mogu i sami upisati svoj pčelinjak preko dugmeta „Dodaj pčelinjak“. Glavni izvor je Atlas medonosnih biljaka Crne Gore (2023). Sve je procjena, a ne mjerenje.

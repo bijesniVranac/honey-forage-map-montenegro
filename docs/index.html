@@ -14,6 +14,7 @@
 <header>
   <h1>Medonosna karta Crne Gore</h1>
   <nav aria-label="Glavni meni">
+    <button type="button" id="addbtn" class="add" data-open="add" hidden><span aria-hidden="true">➕</span> Dodaj pčelinjak</button>
     <button type="button" data-open="help">Kako se koristi</button>
     <button type="button" data-open="about">O projektu i izvori</button>
   </nav>
@@ -56,6 +57,23 @@
   <ul id="results"></ul>
 </dialog>
 
+<dialog id="add" aria-label="Dodaj pčelinjak">
+  <button type="button" class="close" aria-label="Zatvori">✕</button>
+  <h2>Dodajte svoj pčelinjak</h2>
+  <p>Pčelari i poljoprivredna gazdinstva mogu besplatno upisati svoj pčelinjak na kartu. Popunjavanje kratke forme traje oko 3 minuta.</p>
+  <div class="row col">
+    <button type="button" class="main" id="addpick"><span aria-hidden="true">👆</span> Izaberi mjesto na karti</button>
+    <button type="button" id="addhere"><span aria-hidden="true">📍</span> Stojim kod pčelinjaka: uzmi moju lokaciju</button>
+    <a id="addform" href="#" target="_blank" rel="noopener"><span aria-hidden="true">📝</span> Otvori formu bez lokacije</a>
+  </div>
+  <h3>Šta se objavljuje</h3>
+  <ul>
+    <li>Sami birate da li se lokacija prikazuje tačno, približno (oko 1 km) ili se ne prikazuje.</li>
+    <li>Objavljuju se naziv, mjesto, broj košnica, proizvodi i telefon za kupce, ako ga upišete. E-mail se nikad ne objavljuje.</li>
+    <li>Svaku prijavu pregledamo. Dok je ne provjerimo, na karti piše „još nije provjereno“.</li>
+  </ul>
+</dialog>
+
 <dialog id="help" aria-label="Kako se koristi">
   <button type="button" class="close" aria-label="Zatvori">✕</button>
   <h2>Kako se koristi</h2>
@@ -73,7 +91,8 @@
       <div><h3>3. Pogledaj šta cvjeta</h3><p>Pet pčelica znači odličnu pašu, jedna vrlo slabu. Ispod piše šta cvjeta u krugu od 3 km i koji su mjeseci najbolji.</p></div>
     </li>
   </ol>
-  <p>Dugme <strong>Mjesta za pčelinjak</strong> pokazuje 40 predloženih mjesta. Dugme <strong>Selidba</strong> pokazuje kuda seliti košnice kroz sezonu. Dugme <strong>Slojevi</strong> uključuje i isključuje puteve, gradove, sela, opštine, rijeke, parkove, biljke i druge podatke.</p>
+  <p>Dugme <strong>Mjesta za pčelinjak</strong> pokazuje 40 predloženih mjesta. Dugme <strong>Selidba</strong> pokazuje kuda seliti košnice kroz sezonu. Dugme <strong>Slojevi</strong> uključuje i isključuje puteve, gradove, sela, opštine, rijeke, parkove, biljke i druge podatke, i pčelinjake koje su upisali sami pčelari.</p>
+  <p class="addinfo" hidden>Imate pčelinjak? Pritisnite <strong>Dodaj pčelinjak</strong> gore, izaberite mjesto na karti i popunite kratku formu.</p>
 </dialog>
 
 <dialog id="about" aria-label="O projektu i izvori">
@@ -90,6 +109,11 @@
     <li>Uz granicu ne znamo kakva je paša sa druge strane.</li>
     <li>Predložena mjesta provjeri na terenu: vlasništvo, postojeći pčelinjaci i pravila nacionalnih parkova nisu provjereni.</li>
   </ul>
+  <div class="addinfo" hidden>
+    <h3>Za pčelare: dodajte svoj pčelinjak</h3>
+    <p>Pčelinjake i gazdinstva na karti upisuju sami pčelari, preko kratke Google forme. Sami birate da li se lokacija prikazuje tačno, približno ili nikako. Ovi podaci pomažu da se vidi gdje su pčelinjaci gusti, a gdje ima mjesta za nove.</p>
+    <p class="row"><button type="button" class="main" data-open="add">➕ Dodaj pčelinjak</button></p>
+  </div>
   <h3>Karte za štampu (PDF)</h3>
   <p class="dl"><a href="download/medonosna_karta_A1.pdf" download>Glavna karta A1 <span data-size></span></a><a href="download/mjesecni_atlas_A4.pdf" download>Mjesečne karte A4 <span data-size></span></a></p>
   <h2 id="izvori">Svi izvori podataka</h2>
