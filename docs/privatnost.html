@@ -31,6 +31,7 @@
     <li>Karta ne koristi kolačiće (cookies), ne prati posjetioce i nema reklama.</li>
     <li>Lične podatke prikupljamo samo kada pčelar sam upiše svoj pčelinjak preko forme „Dodaj pčelinjak“, i to samo uz njegovu saglasnost.</li>
     <li>Pčelar bira da li se lokacija pčelinjaka prikazuje tačno, približno (oko 1 km) ili se ne prikazuje.</li>
+    <li>Pčelinjak se pojavljuje na karti odmah po slanju forme, uz oznaku „još nije provjereno“ dok ga ne pregledamo.</li>
     <li>E-mail se nikad ne objavljuje.</li>
     <li>Saglasnost možete povući kad god hoćete, jednim e-mailom. Tada brišemo vaše podatke.</li>
   </ul>
@@ -58,11 +59,11 @@
 
 <h3 id="primaoci">1.4 Ko još dobija podatke (primaoci i obrađivači)</h3>
 <ul>
-  <li><strong>Google LLC</strong> (SAD; Google Forms i Google Sheets): u njihovoj formi i tabeli se čuvaju vaši odgovori. Google ih čuva na serverima u Evropskoj uniji, SAD i drugim zemljama. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleova politika privatnosti</a>.</li>
+  <li><strong>Google LLC</strong> (SAD; Google Forms i Google Sheets): u njihovoj formi i tabeli se čuvaju vaši odgovori. Google ih čuva na serverima u Evropskoj uniji, SAD i drugim zemljama. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Googleova politika privatnosti</a>. Kartu sa tabelom povezuje mali program u Google Apps Scriptu (isti Google nalog): kad otvorite kartu, on iz tabele pošalje samo podatke koje ste dozvolili da se objave, sa približnom lokacijom već zaokruženom, bez e-maila i bez vremena slanja.</li>
   <li><strong>GitHub, Inc.</strong> (SAD), koji je u vlasništvu Microsofta: GitHub Pages šalje ovu stranicu, pa njegovi serveri vide IP adresu posjetioca. Na GitHubu se čuva i javni sloj sa pčelinjacima, samo sa podacima koje ste dozvolili da se objave. <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">GitHubova izjava o privatnosti</a>.</li>
   <li><strong>OpenFreeMap</strong>: šalje podlogu karte i slova, pa vidi IP adresu posjetioca. <a href="https://openfreemap.org" target="_blank" rel="noopener">openfreemap.org</a>.</li>
   <li><strong>Nominatim (OpenStreetMap Foundation)</strong>: kad prijava nema koordinate, šaljemo mu samo naziv sela i opštine da nađemo približnu tačku. Ime, telefon i e-mail mu ne šaljemo.</li>
-  <li><strong>Javnost</strong>: podatke koje ste dozvolili da se objave može vidjeti svako ko otvori kartu.</li>
+  <li><strong>Javnost</strong>: podatke koje ste dozvolili da se objave može vidjeti svako ko otvori kartu, odmah po slanju forme.</li>
   <li>Linkovi „Otvori u navigaciji“ i „Dodaj pčelinjak“ vode na Google Maps i Google Forms. Kad ih otvorite, važe Googleova pravila.</li>
 </ul>
 
@@ -97,7 +98,7 @@
 <p>Formu mogu popuniti osobe sa najmanje 16 godina (član 9). Mlađi pčelari mogu upisati pčelinjak preko roditelja ili staratelja.</p>
 
 <h3 id="bezbjednost">1.10 Bezbjednost</h3>
-<p>Odgovori se čuvaju u Google nalogu rukovaoca, kojem pristup ima samo rukovalac. Na kartu idu samo podaci koje ste dozvolili, i to tek kad ih rukovalac pregleda. Ako se ipak desi povreda bezbjednosti podataka, obavijestićemo Agenciju u roku od 72 sata (član 34). Ako postoji visok rizik po vas, obavijestićemo i vas (član 35).</p>
+<p>Odgovori se čuvaju u Google nalogu rukovaoca, kojem pristup ima samo rukovalac. Na kartu idu samo podaci koje ste dozvolili. Prikazuju se odmah, označeni kao neprovjereni; rukovalac ih zatim pregleda i može skloniti unos koji krši pravila iz tačke 2.3. Ako se ipak desi povreda bezbjednosti podataka, obavijestićemo Agenciju u roku od 72 sata (član 34). Ako postoji visok rizik po vas, obavijestićemo i vas (član 35).</p>
 
 <h3 id="izmjene">1.11 Izmjene ove politike</h3>
 <p>Ako se politika promijeni, nova verzija će biti ovdje, sa datumom na vrhu. Ako bismo podatke htjeli koristiti u drugu svrhu, prvo ćemo vas obavijestiti i pitati za saglasnost (član 14 stav 3).</p>

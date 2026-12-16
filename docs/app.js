@@ -12,7 +12,10 @@ const wide = () => innerWidth >= 800;
 const CREDIT_SHORT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023) i drugi | <a href="#izvori" id="creditlink"><b>Svi izvori</b></a> | <a href="privatnost.html">Privatnost</a>';
 // The Google Form where beekeepers add their apiary (methods/google_form.md). The entry ids let the map
 // fill in the location, the place and the municipality. While url is empty, the "Dodaj pčelinjak" parts stay hidden.
-const FORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSchSv-GftAfiKZv9qsUYSjjfzu5t_suiFFa2vyz2EoiveCclA/viewform", loc: "763528597", place: "864937445", mun: "952975674" };
+const FORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSchSv-GftAfiKZv9qsUYSjjfzu5t_suiFFa2vyz2EoiveCclA/viewform", loc: "763528597", place: "864937445", mun: "952975674",
+  // the Apps Script web app that reads the answers sheet (setupLiveMap in methods/create_google_form.gs): new
+  // apiaries show at once. It sends only what beekeepers allowed to publish. Empty: only data2/apiaries.json.
+  live: "" };
 const today = new Date().getMonth() + 1;
 let month = today >= 4 ? today : 6;                    // January-March: start with June
 let map, meta, places, sites, routes, muns, country, grid, roads, parks, hives, finds, marker, spot = null, town = null, ready = false;
@@ -206,7 +209,7 @@ $("#results").onclick = e => { const b = e.target.closest("button"); if (b && re
 // ---------- layers
 // what is on the map: only the borders of municipalities at the start; the user switches on the rest
 // the start view is the map of roads and places (the user asked for it on 16.12.2026); the rest is switched on by the user
-const BASE_ON = { town: true, village: true, road1: true, road2: true, road3: true };
+const BASE_ON = { town: true, village: true, road1: true, road2: true, road3: true, apiaries: true };
 const STATE = { mun: true, ...BASE_ON };
 const LAYERS = [                                       // key, name, sign, colour, map layers
   ["Mjesta", [["town", "Gradovi", "dot", "#222", ["town", "towndot"]], ["village", "Sela", "dot small", "#222", ["village", "villagedot"]], ["hamlet", "Zaseoci", "dot small", "#777", ["hamlet", "hamletdot"]], ["quarter", "Gradska naselja", "dot small", "#6a51a3", ["quarter", "quarterdot"]], ["locality", "Lokaliteti", "dot small", "#a6761d", ["locality", "localitydot"]]]],
@@ -236,7 +239,7 @@ const LAZY = { road4: "roads_local.geojson", road5: "roads_street.geojson", road
 const dots = (list, f) => collection(list.map(f));
 const CONVERT = {
   springs: d => dots(d, p => feature("Point", p)),
-  apiaries: d => { apiaries = d; if (!d.length) toast(FORM.url ? "Još niko nije upisao pčelinjak. Budite prvi: „Dodaj pčelinjak“ gore." : "Još nema upisanih pčelinjaka."); return dots(d, x => feature("Point", x.c, { id: x.id, v: x.v ? 1 : 0 })); },
+  apiaries: (d, loud) => { apiaries = d; if (!d.length && loud) toast(FORM.url ? "Još niko nije upisao pčelinjak. Budite prvi: „Dodaj pčelinjak“ gore." : "Još nema upisanih pčelinjaka."); return dots(d, x => feature("Point", x.c, { id: x.id, v: x.v ? 1 : 0 })); },
   sites2: d => { sites2 = d; return dots(d, x => feature("Point", x.c, { id: x.id })); },
   quarter: d => dots(d.filter(p => p[3] === 3), p => feature("Point", [p[1], p[2]], { n: p[0] })), locality: d => dots(d.filter(p => p[3] === 4), p => feature("Point", [p[1], p[2]], { n: p[0] }))
 };
@@ -248,17 +251,35 @@ function applyLayers() {
   baseLabels.forEach(([id, filter, outside]) => map.setFilter(id, (/village|other/.test(id) ? STATE.village || STATE.hamlet : STATE.town) ? ["all", filter, outside] : filter));
   $("#tsites").setAttribute("aria-pressed", STATE.sites); $("#troute").setAttribute("aria-pressed", STATE.route);
   document.querySelectorAll("#layers [data-k]").forEach(i => { i.checked = STATE[i.dataset.k]; });
+  if (ready) for (const k in LAZY) if (STATE[k] && !loaded[k]) fetchLayer(k);
 }
 const loaded = {};
 function setLayer(k, on) {
   if (!ready) return;
   STATE[k] = on; applyLayers();
-  if (on && LAZY[k] && !loaded[k]) {                                     // bigger files are fetched only when asked for
-    loaded[k] = true; toast("Učitavam…");
-    getJSON("data2/" + LAZY[k]).then(d => { $("#toast")?.remove(); map.getSource(k).setData(CONVERT[k] ? CONVERT[k](d) : d); })
-      .catch(() => { loaded[k] = false; setLayer(k, false); toast("Podaci se nisu učitali. Provjeri internet."); });
-  } else if (on && k === "sites") toast("Dodirni crvenu tačku za podatke o mjestu.");
+  if (on && LAZY[k] && !loaded[k]) fetchLayer(k, true);
+  else if (on && k === "sites") toast("Dodirni crvenu tačku za podatke o mjestu.");
 }
+// bigger files are fetched only when their layer is on; loud: the user turned it on, so say what happens
+function fetchLayer(k, loud) {
+  loaded[k] = true; if (loud) toast("Učitavam…");
+  (k === "apiaries" ? loadApiaries() : getJSON("data2/" + LAZY[k])).then(d => { if (loud) $("#toast")?.remove(); map.getSource(k).setData(CONVERT[k] ? CONVERT[k](d, loud) : d); })
+    .catch(() => { loaded[k] = false; if (loud) { setLayer(k, false); toast("Podaci se nisu učitali. Provjeri internet."); } });
+}
+// apiaries: straight from the form's answers when the web app answers, else the file made by scripts/18
+async function loadApiaries() {
+  const live = FORM.live ? await getJSON(FORM.live).catch(() => null) : null;
+  if (!Array.isArray(live)) return getJSON("data2/apiaries.json");
+  return live.map(a => {
+    if (!a.c) {                                   // no point given: the village it names, so approximate
+      const pl = places.p.find(p => plain(p[0]) === plain(a.p || "") && (!a.o || places.m[p[1]] === a.o));
+      if (pl) a.c = [pl[2], pl[3]], a.a = true;
+    }
+    return a;
+  }).filter(a => a.c && country.some(p => inRing(a.c[0], a.c[1], p[0]) && !p.slice(1).some(h => inRing(a.c[0], a.c[1], h))));
+}
+// back from the form in another tab: show the apiary that was just added
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && FORM.live && loaded.apiaries && ready) fetchLayer("apiaries"); });
 $("#tsites").onclick = () => setLayer("sites", !STATE.sites);
 function setRoute(on) { setLayer("route", on); if (on) routeCard(); else closeCard(); }
 $("#troute").onclick = () => ready && setRoute(!STATE.route);
@@ -453,6 +474,7 @@ async function start() {
     map.addLayer({ id: "sites2", type: "circle", source: "sites2", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 6, 12, 11], "circle-color": "#fdae61", "circle-stroke-color": "#222", "circle-stroke-width": 1.5 } });
     map.addLayer({ id: "villagedot", type: "circle", source: "village", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 1, 12, 3.5], "circle-color": "#222", "circle-stroke-color": "#fff", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 8, 0, 10, 1] } });
     map.addLayer({ id: "towndot", type: "circle", source: "town", layout: off, paint: { "circle-radius": ["interpolate", ["linear"], ["zoom"], 7, 2.5, 12, 5], "circle-color": "#fff", "circle-stroke-color": "#222", "circle-stroke-width": 1.8 } });
+    map.moveLayer("apiaries");   // an apiary placed at its village stays visible over the village dot
     label("village", "village", "Noto Sans Regular", [11, 14], "#222", { ...off, ...around });
     label("parksname", "parksname", "Noto Sans Bold", [12, 15], "#6b3d05", { ...off, "text-max-width": 8 });
     label("hives", "hives", "Noto Sans Bold", [12, 16], "#7a0177", { ...off, "text-allow-overlap": true });

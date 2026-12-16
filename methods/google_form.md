@@ -1,6 +1,6 @@
 # Prijava pčelinjaka: Google forma
 
-Pčelari i poljoprivredna gazdinstva sami upisuju svoj pčelinjak preko Google forme. Odgovori se izvoze kao CSV, a `scripts/18_apiary_submissions.py` ih pretvara u sloj „Prijavljeni pčelinjaci i gazdinstva“ u web aplikaciji. Skripta čita odgovore **po početku naslova pitanja**, pa naslove ne treba mijenjati.
+Pčelari i poljoprivredna gazdinstva sami upisuju svoj pčelinjak preko Google forme. Karta čita odgovore direktno iz Google tabele preko male Apps Script web aplikacije, pa se novi pčelinjak vidi odmah (vidi „Prijave odmah na karti“). Dok ta veza nije podešena ili ako ne odgovara, karta prikazuje datoteku `docs/data2/apiaries.json`, koju pravi `scripts/18_apiary_submissions.py` iz izvezenog CSV-a. Skripta čita odgovore **po početku naslova pitanja**, pa naslove ne treba mijenjati.
 
 ## Pravljenje forme (jednom)
 
@@ -9,7 +9,7 @@ Najbrže je pokrenuti skriptu [create_google_form.gs](create_google_form.gs): on
 Ako formu praviš ručno, podešavanja su:
 
 1. **Settings → Responses:** *Collect email addresses*: **Do not collect**; *Limit to 1 response*: isključeno (da ne traži Google prijavu); *Allow response editing*: isključeno.
-2. **Settings → Presentation:** *Show progress bar* uključeno; potvrdna poruka: „Hvala! Pčelinjak će se pojaviti na karti kad pregledamo prijavu, obično za nekoliko dana.“
+2. **Settings → Presentation:** *Show progress bar* uključeno; potvrdna poruka: „Hvala! Pčelinjak je već na karti (osvježite stranicu karte), uz oznaku „još nije provjereno“ dok ga ne pregledamo.“
 3. **Responses → Link to Sheets:** nova tabela.
 4. **⋮ → Get pre-filled link:** u „Lokacija na mapi“ upiši `KOORDINATE`, u „Mjesto“ `MJESTO`, u „Opština“ izaberi Andrijevica, pa iz dobijenog linka prepiši tri broja `entry.…` u `FORM` u `docs/app.js`.
 
@@ -39,7 +39,7 @@ Ako formu praviš ručno, podešavanja su:
 
 Zakon („Sl. list CG“, br. 133/26) traži da pčelar u trenutku prikupljanja dobije osnovne informacije (član 14) i da saglasnost bude jasno odvojena od ostalog (član 8). Zato opis forme kratko kaže ko obrađuje podatke, zašto, gdje se čuvaju, koliko dugo i koja su prava, i vodi na [politiku privatnosti](../docs/privatnost.html). Saglasnosti su tri, svaka sa svojim kvadratićem. Skripta prihvata samo odgovor u kome su označene sve tri. Formu napravljenu prvom verzijom skripte uskladiš funkcijom `updateApiaryForm` iz [create_google_form.gs](create_google_form.gs).
 
-Zahtjev za brisanje ili povlačenje saglasnosti: obriši red u Google tabeli, u `pcelinjaci_pregled.csv` upiši `odbijeno`, pokreni skriptu i objavi `apiaries.json`, pa odgovori pčelaru u roku od mjesec dana. Preuzeti CSV obriši poslije obrade.
+Zahtjev za brisanje ili povlačenje saglasnosti: obriši red u Google tabeli (karta ga skloni najkasnije za minut), a ako je unos i u `apiaries.json`, u `pcelinjaci_pregled.csv` upiši `odbijeno`, pokreni skriptu i objavi `apiaries.json`, pa odgovori pčelaru u roku od mjesec dana. Preuzeti CSV obriši poslije obrade.
 
 ## Kako se odgovori koriste
 
@@ -48,3 +48,18 @@ Zahtjev za brisanje ili povlačenje saglasnosti: obriši red u Google tabeli, u 
 - **Ne objavljuje se nikad:** e-mail i vrijeme slanja. Izvezeni CSV i pregledna tabela su u `data/raw/forms/`, koji ne ide na GitHub.
 - Bez sve tri saglasnosti skripta unos preskače.
 - Svaki novi unos dobija status `na_provjeri`, a u aplikaciji piše „Prijavio pčelar, još nije provjereno“. Kad ga provjeriš, u `data/raw/forms/pcelinjaci_pregled.csv` promijeni `status` u `provjereno` (ili `odbijeno` da se skloni sa karte) i ponovo pokreni skriptu.
+
+## Prijave odmah na karti
+
+Funkcije `setupLiveMap` i `doGet` u [create_google_form.gs](create_google_form.gs) prave malu web aplikaciju koja iz tabele odgovora šalje karti samo ono što se objavljuje: bez e-maila i vremena slanja, bez odgovora kojima fali neka od tri saglasnosti ili kod kojih piše „Ne prikazuj na karti“, a približnu lokaciju zaokruži na 0,01° prije slanja, pa tačna tačka nikad ne napušta tabelu. Odgovor se čuva u kešu 1 minut.
+
+Podešavanje (jednom, oko 5 minuta, u istom Apps Script projektu u kome je napravljena forma):
+
+1. Zamijeni kod cijelom datotekom `create_google_form.gs` i sačuvaj.
+2. Pokreni `setupLiveMap` i dozvoli pristup koji Google traži. Funkcija uskladi formu sa zakonom (isto što i `updateApiaryForm`) i doda kolonu **Status na karti** u tabelu.
+3. **Deploy → New deployment →** tip **Web app**; *Execute as*: **Me**; *Who has access*: **Anyone**. Klikni Deploy i kopiraj URL koji se završava sa `/exec`.
+4. Taj URL ide u `docs/app.js`, u `FORM.live`.
+
+Kad kasnije mijenjaš kod, izaberi **Deploy → Manage deployments → Edit → New version**, da URL ostane isti.
+
+Pregled: u koloni **Status na karti** upiši `provjereno` (na karti piše „✓ Provjereno“) ili `odbijeno` (unos se skloni sa karte). Prazno znači da se prikazuje uz „još nije provjereno“. Unos bez koordinata karta stavlja u selo koje je pčelar naveo, kao približnu lokaciju. Mogući duplikati se ovdje ne traže; za to i dalje služi `scripts/18_apiary_submissions.py`.
