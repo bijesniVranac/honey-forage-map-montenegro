@@ -56,8 +56,12 @@ QUESTIONS = {
     "name": ["naziv"], "kind": ["vrsta"], "location": ["lokacija na mapi"], "place": ["mjesto"],
     "mun": ["opstina"], "hives": ["broj kosnica"], "keeping": ["nacin drzanja"], "months": ["mjeseci"],
     "products": ["proizvodi"], "sale": ["prodaja"], "phone": ["telefon"], "web": ["web"],
-    "show": ["prikaz na karti"], "consent": ["saglasnost"],
+    "show": ["prikaz na karti"],
 }
+# the three separate consents of the form (Zakon o zaštiti podataka o ličnosti, članovi 8, 9 i 50);
+# an answer counts only if every one of them is ticked. The single "Saglasnost" of the first version
+# of the form did not cover storage outside Montenegro, so such answers are skipped.
+CONSENTS = ["saglasnost za objavu", "saglasnost za cuvanje van crne gore", "potvrda"]
 MONTHS = ["januar", "februar", "mart", "april", "maj", "jun", "jul", "avgust", "septembar",
           "oktobar", "novembar", "decembar"]
 
@@ -72,7 +76,10 @@ def column_map(header):
     for key, starts in QUESTIONS.items():
         cols[key] = next((h for h in header if any(plain(h).startswith(s) for s in starts)
                           and h not in cols.values()), None)
-    return {k: v for k, v in cols.items() if v}
+    cols = {k: v for k, v in cols.items() if v}
+    found = [next((h for h in header if plain(h).startswith(c)), None) for c in CONSENTS]
+    cols["_consent"] = found if all(found) else []
+    return cols
 
 
 def km(a, b):
@@ -185,6 +192,7 @@ def split_choices(v):
 
 def parse(raw, cols):
     g = lambda k: (raw.get(cols.get(k, ""), "") or "").strip()
+    raw = {k: v for k, v in raw.items() if k is not None}
     row = {k: g(k) for k in QUESTIONS}
     row["kind"] = "gazdinstvo" if plain(row["kind"]).startswith("poljo") else "pcelinjak"
     s = plain(row["show"])
@@ -200,7 +208,7 @@ def parse(raw, cols):
     row["sale"] = {"da": "da", "ne": "ne"}.get(plain(row["sale"])[:2], "")
     if row["web"] and not re.match(r"https?://", row["web"]):
         row["web"] = "https://" + row["web"].lstrip("/")
-    row["consent"] = bool(row["consent"])
+    row["consent"] = all((raw.get(h) or "").strip() for h in cols["_consent"]) if cols["_consent"] else False
     return row
 
 
@@ -279,7 +287,7 @@ def main():
         reader = csv.DictReader(fh)
         cols = column_map(reader.fieldnames or [])
         answers = list(reader)
-    missing = [k for k in ("timestamp", "name", "mun", "consent", "show") if k not in cols]
+    missing = [k for k in ("timestamp", "name", "mun", "show") if k not in cols] + ([] if cols["_consent"] else ["saglasnosti"])
     if missing:
         sys.exit(f"U CSV-u nema kolona za: {missing}. Provjeri naslove pitanja (methods/google_form.md).")
 
@@ -332,7 +340,7 @@ def main():
             f"## Novo ({len(rep['new'])}, status na_provjeri)", ""] + ([line(r) for r in rep["new"]] or ["- nema"])
     text += ["", f"## Mogući duplikati ({len(rep['dup'])}): nisu na karti, provjeri ručno", ""] + ([line(r) + f" → `{r['duplikat_od']}`" for r in rep["dup"]] or ["- nema"])
     text += ["", f"## Bez lokacije ({len(rep['unlocated'])}): upiši lon i lat u pcelinjaci_pregled.csv", ""] + ([line(r) for r in rep["unlocated"]] or ["- nema"])
-    text += ["", f"Preskočeno bez saglasnosti ili naziva: {rep['no_consent']}.", "",
+    text += ["", f"Preskočeno bez sve tri saglasnosti ili bez naziva: {rep['no_consent']}.", "",
              "Sljedeći korak: provjeri nove unose, u `data/raw/forms/pcelinjaci_pregled.csv` upiši status "
              "`provjereno` ili `odbijeno`, ponovo pokreni skriptu i objavi `docs/data2/apiaries.json`."]
     report = FORMS / f"izvjestaj_{stamp}.md"

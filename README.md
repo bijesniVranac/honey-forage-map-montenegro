@@ -63,12 +63,14 @@ Print maps: [A1 main map](docs/download/medonosna_karta_A1.pdf) and [A4 monthly 
 
 ## Beekeepers add their apiaries
 
-Beekeepers and farms can add their apiary through a Google Form: the "Dodaj pčelinjak" button in the web app, or the button on a place's card, which opens the form with the location, village and municipality already filled in. Each beekeeper chooses whether the location is shown exactly, approximately (about 1 km) or not at all; the contact e-mail is never published.
+The app opens on a map with roads and places, so that beekeepers can find their village; moving the month slider shows the forage. Beekeepers and farms can add their apiary through a Google Form: the "Dodaj pčelinjak" button in the web app, or the button on a place's card, which opens the form with the location, village and municipality already filled in. Each beekeeper chooses whether the location is shown exactly, approximately (about 1 km) or not at all; the contact e-mail is never published.
 
 1. **Create the form once.** Run [methods/create_google_form.gs](methods/create_google_form.gs) in Google Apps Script (steps at the top of the file). It creates the form and its response sheet and prints a `FORM = {...}` line that goes into `docs/app.js`. The questions are listed in [methods/google_form.md](methods/google_form.md). Until `FORM.url` is set, the app hides the button.
 2. **Download the answers.** In the response sheet: File → Download → CSV, saved in `data/raw/forms/` (not in this repository).
 3. **Run the script.** `python scripts/18_apiary_submissions.py` (plain Python 3). It finds each location (coordinates or a Google Maps link from the form, else the village through Nominatim), drops points outside Montenegro, flags possible duplicates and writes the public layer `docs/data2/apiaries.json` and a report in `data/raw/forms/`.
 4. **Check and publish.** New entries are shown as "not yet checked". In the private table `data/raw/forms/pcelinjaci_pregled.csv` set `status` to `provjereno` or `odbijeno`, run the script again, then commit `docs/data2/apiaries.json` and push.
+
+Privacy: the form and [docs/privatnost.html](docs/privatnost.html) (privacy policy and terms of use) follow the Montenegrin Zakon o zaštiti podataka o ličnosti ("Sl. list CG" 133/26): information at collection, three separate consents (publication, storage by Google outside Montenegro, age 16+), retention of at most three years, and the rights of the beekeeper. The site sets no cookies and has no tracking. A form made with the first version of the script is updated with `updateApiaryForm` in the same file.
 
 Test: `python scripts/18_apiary_submissions.py methods/google_form_test.csv` (seven sample answers: three on the map, one hidden, one duplicate, one outside Montenegro, one without consent). Delete `data/raw/forms/` and reset `docs/data2/apiaries.json` to `[]` afterwards.
 

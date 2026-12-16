@@ -7,9 +7,9 @@ const SHORT = { 4: "apr", 5: "maj", 6: "jun", 7: "jul", 8: "avg", 9: "sep", 10: 
 const WORD = ["", "vrlo slaba", "slaba", "srednja", "dobra", "odlična"];
 const LIMITS = [20, 35, 50, 65];                       // same classes as the print maps
 const COAST = ["Bar", "Budva", "Herceg Novi", "Kotor", "Tivat", "Ulcinj"];
-const CREDIT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023), ESA WorldCover, Copernicus, CGLS, GBIF, OpenStreetMap, MONSTAT | <a href="#izvori" id="creditlink">Svi izvori</a>';
+const CREDIT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023), ESA WorldCover, Copernicus, CGLS, GBIF, OpenStreetMap, MONSTAT | <a href="#izvori" id="creditlink">Svi izvori</a> | <a href="privatnost.html">Privatnost i uslovi</a>';
 const wide = () => innerWidth >= 800;
-const CREDIT_SHORT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023) i drugi | <a href="#izvori" id="creditlink"><b>Svi izvori</b></a>';
+const CREDIT_SHORT = 'Paša: Atlas medonosnih biljaka Crne Gore (2023) i drugi | <a href="#izvori" id="creditlink"><b>Svi izvori</b></a> | <a href="privatnost.html">Privatnost</a>';
 // The Google Form where beekeepers add their apiary (methods/google_form.md). The entry ids let the map
 // fill in the location, the place and the municipality. While url is empty, the "Dodaj pčelinjak" parts stay hidden.
 const FORM = { url: "https://docs.google.com/forms/d/e/1FAIpQLSchSv-GftAfiKZv9qsUYSjjfzu5t_suiFFa2vyz2EoiveCclA/viewform", loc: "763528597", place: "864937445", mun: "952975674" };
@@ -44,18 +44,18 @@ document.addEventListener("click", e => {
   if (t.matches("dialog .close")) t.closest("dialog").close();
   if (t.matches("#card .close")) closeCard();
   if (t.tagName === "DIALOG") t.close();
-  if (m) setMonth(+m.dataset.m);
+  if (m) setMonth(+m.dataset.m, true);
 });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) { closeCard(); closeLayers(); } });
-$("#month").addEventListener("input", e => setMonth(+e.target.value));
+$("#month").addEventListener("input", e => setMonth(+e.target.value, true));
 
 // ---------- month
 const imageUrl = m => `data2/m${String(m).padStart(2, "0")}.png`;
-function setMonth(m) {
+function setMonth(m, user) {
   month = m;
   $("#month").value = m; $("#month").setAttribute("aria-valuetext", MONTH[m]); $("#mname").textContent = MONTH[m];
   document.querySelectorAll("#mlabels button").forEach(b => b.classList.toggle("on", +b.dataset.m === m));
-  if (ready) setSurface("forage");
+  if (ready && (user || surface === "forage")) setSurface("forage");   // choosing a month shows the forage of that month
   if (spot && !$("#card").hidden) showSpot(spot);
 }
 
@@ -112,9 +112,11 @@ if (FORM.url) {
   $("#addbtn").hidden = false; document.querySelectorAll(".addinfo").forEach(e => { e.hidden = false; });
   $("#addform").href = FORM.url;
 }
-$("#addpick").onclick = () => { $("#add").close(); picking = true; closeCard(); closeLayers(); toast("Dodirni mjesto pčelinjaka na karti. Približi kartu prstima da budeš precizniji."); };
+// to find the apiary, the beekeeper gets the map with all roads and places (the start view)
+const toBase = () => { closeCard(); closeLayers(); Object.assign(STATE, BASE_ON); setSurface("base"); };
+$("#addpick").onclick = () => { $("#add").close(); picking = true; toBase(); toast("Dodirni mjesto pčelinjaka na karti. Približi kartu prstima da budeš precizniji."); };
 $("#addhere").onclick = () => {
-  $("#add").close();
+  $("#add").close(); toBase();
   if (!navigator.geolocation) return toast("Ovaj telefon ne daje lokaciju.");
   toast("Tražim tvoju lokaciju…"); picking = true;
   navigator.geolocation.getCurrentPosition(p => { $("#toast")?.remove(); goTo(p.coords.longitude, p.coords.latitude); },
@@ -203,7 +205,9 @@ $("#results").onclick = e => { const b = e.target.closest("button"); if (b && re
 
 // ---------- layers
 // what is on the map: only the borders of municipalities at the start; the user switches on the rest
-const STATE = { mun: true };
+// the start view is the map of roads and places (the user asked for it on 16.12.2026); the rest is switched on by the user
+const BASE_ON = { town: true, village: true, road1: true, road2: true, road3: true };
+const STATE = { mun: true, ...BASE_ON };
 const LAYERS = [                                       // key, name, sign, colour, map layers
   ["Mjesta", [["town", "Gradovi", "dot", "#222", ["town", "towndot"]], ["village", "Sela", "dot small", "#222", ["village", "villagedot"]], ["hamlet", "Zaseoci", "dot small", "#777", ["hamlet", "hamletdot"]], ["quarter", "Gradska naselja", "dot small", "#6a51a3", ["quarter", "quarterdot"]], ["locality", "Lokaliteti", "dot small", "#a6761d", ["locality", "localitydot"]]]],
   ["Putevi", [["road1", "Auto-put", "line", "#08306b", ["road1", "road1c"]], ["road2", "Magistralni putevi", "line", "#cb181d", ["road2", "road2c"]], ["road3", "Regionalni putevi", "line", "#f16913", ["road3", "road3c"]], ["road4", "Lokalni putevi", "line thin", "#111"], ["road5", "Ulice i prilazni putevi", "line thin", "#737373"], ["road7", "Makadam i kolski putevi", "line dash", "#7f3b08"], ["rail", "Željeznica", "line dash", "#111"]]],
@@ -215,6 +219,7 @@ const ALL = LAYERS.flatMap(g => g[1]), IDS = Object.fromEntries(ALL.map(l => [l[
 ALL.forEach(l => { STATE[l[0]] ??= false; });
 const FIVE = [["#004529", "odlična"], ["#238443", "dobra"], ["#78c679", "srednja"], ["#d9f0a3", "slaba"], ["#ffffd4", "vrlo slaba"]];
 const SURFACES = {
+  base: ["Karta sa putevima i mjestima", []],
   forage: ["Jačina paše po mjesecu", FIVE],
   season: ["Paša za cijelu sezonu", FIVE],
   best: ["Najbolji mjesec za pašu", [["#fde725", "april"], ["#90d743", "maj"], ["#35b779", "jun"], ["#21918c", "jul"], ["#31688e", "avgust"], ["#443983", "septembar"], ["#440154", "oktobar"]]],
@@ -236,7 +241,7 @@ const CONVERT = {
   quarter: d => dots(d.filter(p => p[3] === 3), p => feature("Point", [p[1], p[2]], { n: p[0] })), locality: d => dots(d.filter(p => p[3] === 4), p => feature("Point", [p[1], p[2]], { n: p[0] }))
 };
 let sites2 = [], apiaries = [], baseLabels = [];
-let surface = "forage", plant = 0;
+let surface = /^#[\d.]+,[\d.]+,\d+/.test(location.hash) ? "forage" : "base", plant = 0;   // a shared link opens on its month
 function applyLayers() {
   for (const k in STATE) IDS[k].forEach(id => map.getLayer(id) && map.setLayoutProperty(id, "visibility", (k === "finds" ? STATE.finds || surface === "plant" : STATE[k]) ? "visible" : "none"));
   // a place must not be written twice: our own names replace those of the background map
@@ -267,13 +272,14 @@ function surfaceUrl() { return surface === "forage" ? imageUrl(month) : surface 
 function drawLegend() {
   const [t, list] = SURFACES[surface];
   $("#legendtitle").textContent = surface === "plant" && meta ? "Biljka: " + meta.species[plant].n : surface === "forage" ? "Jačina paše" : t;
-  $("#legendlist").innerHTML = list.map(([c, w]) => `<li><i class="${c === "dot" ? "dot" : ""}" style="background:${c === "dot" ? "#c51b7d" : c}"></i>${w}</li>`).join("");
+  $("#legendlist").innerHTML = surface === "base" ? `<li class="hint">Pomjeri mjesec na dnu da vidiš jačinu paše.</li>` : list.map(([c, w]) => `<li><i class="${c === "dot" ? "dot" : ""}" style="background:${c === "dot" ? "#c51b7d" : c}"></i>${w}</li>`).join("");
 }
 function setSurface(s) {
   surface = s; drawLegend();
   if (!ready) return;
-  const picture = s !== "none" && s !== "pressure";
+  const picture = !["none", "pressure", "base"].includes(s);
   if (picture) map.getSource("forage").updateImage({ url: surfaceUrl() });
+  showBackground();
   map.setLayoutProperty("forage", "visibility", picture ? "visible" : "none"); map.setLayoutProperty("pressure", "visibility", s === "pressure" ? "visible" : "none");
   map.setFilter("finds", s === "plant" ? ["==", ["get", "s"], plant] : null);
   applyLayers();
@@ -303,7 +309,7 @@ $("#layers").onchange = e => {
 };
 $("#layers").onclick = e => {
   if (e.target.matches(".close")) { closeLayers(); $("#layersbtn").focus(); }
-  if (e.target.id === "resetlayers") { Object.assign(STATE, DEFAULTS); setSurface("forage"); }
+  if (e.target.id === "resetlayers") { Object.assign(STATE, DEFAULTS); setSurface("base"); }
 };
 const DEFAULTS = { ...STATE };
 drawLegend();
@@ -332,25 +338,40 @@ function routeCard() {
 // ---------- start
 const BLANK = { version: 8, glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf", sources: {}, layers: [{ id: "blank", type: "background", paint: { "background-color": "#eef0ec" } }] };
 // The forage map shows at once; the background map is slipped under it when (and if) it arrives.
-async function addBackground() {
-  const r = await fetch("https://tiles.openfreemap.org/styles/positron");
+// Two background maps from OpenFreeMap: a pale one (positron) under the forage colours, and a colourful one with all
+// roads and places (liberty) for the start view, where beekeepers look for their village. Only one is shown at a time.
+const BG = { p: [], b: [] };
+async function addStyle(url, prefix) {
+  const r = await fetch(url);
   if (!r.ok) throw Error("style " + r.status);
   const st = latinNames(await r.json());
-  if (st.sprite) map.setSprite(st.sprite);
-  Object.entries(st.sources).forEach(([id, src]) => map.addSource(id, src));
+  if (st.sprite && !map.getStyle().sprite) map.setSprite(st.sprite);       // both styles use the same sprite
+  Object.entries(st.sources).forEach(([id, src]) => map.addSource(prefix + id, src));
   // only Montenegro is shown: lettering outside it is left out, the rest is under the "outside" layer
   const inside = ["within", { type: "MultiPolygon", coordinates: country }];
-  st.layers.forEach(l => {
+  const on = prefix === "b" ? surface === "base" : surface !== "base";
+  st.layers.filter(l => l.type !== "fill-extrusion" && l.type !== "background").forEach(l => {
+    const id = prefix + l.id;
     if (l.type === "symbol") l.filter = l.filter ? ["all", l.filter, inside] : inside;
-    if (/^label_(village|other|town|city)/.test(l.id)) baseLabels.push([l.id, l.filter, ["!", inside]]);   // the app draws its own place names
-    map.addLayer(l, l.type === "symbol" ? "routecase" : "forage");
+    if (/^label_(village|other|town|city)/.test(l.id)) baseLabels.push([id, l.filter, ["!", inside]]);   // the app draws its own place names
+    map.addLayer({ ...l, id, ...(l.source && { source: prefix + l.source }), layout: { ...l.layout, visibility: on ? "visible" : "none" } }, l.type === "symbol" ? "routecase" : "forage");
+    BG[prefix].push([id, l.layout?.visibility || "visible"]);
   });
+  return st;
+}
+async function addBackground() {
+  const base = addStyle("https://tiles.openfreemap.org/styles/liberty", "b").catch(e => { if (surface === "base") setSurface("forage"); throw e; });
+  const st = await addStyle("https://tiles.openfreemap.org/styles/positron", "p");
   // a blue copy of rivers and lakes above the colours, for the "Rijeke i jezera" layer
   for (const [id, type, paint] of [["water", "fill", { "fill-color": "#2b7bba" }], ["waterway", "line", { "line-color": "#2b7bba", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 1, 13, 3] }]]) {
     const l = st.layers.find(x => x.id === id);
-    if (l) map.addLayer({ id: id + "2", type, source: l.source, "source-layer": l["source-layer"], filter: id === "water" ? ["all", l.filter, ["!=", ["get", "class"], "ocean"]] : l.filter, paint }, "parks");
+    if (l) map.addLayer({ id: id + "2", type, source: "p" + l.source, "source-layer": l["source-layer"], filter: id === "water" ? ["all", l.filter, ["!=", ["get", "class"], "ocean"]] : l.filter, paint }, "parks");
   }
+  await base;
   applyLayers();
+}
+function showBackground() {
+  for (const k in BG) BG[k].forEach(([id, vis]) => map.getLayer(id) && map.setLayoutProperty(id, "visibility", (k === "b") === (surface === "base") ? vis : "none"));
 }
 // place names in Latin script only
 function latinNames(style) {
@@ -440,7 +461,7 @@ async function start() {
       showSpot(s ? { lng: s.c[0], lat: s.c[1], site: s } : { lng: e.lngLat.lng, lat: e.lngLat.lat }, true);
       if (!wide()) map.easeTo({ center: [spot.lng, spot.lat], offset: [0, -map.getContainer().clientHeight * .24] });   // keep the place visible above the card
     });
-    ready = true; setMonth(month); applyLayers();
+    ready = true; setMonth(month); setSurface(surface);
     addBackground().catch(e => console.warn("Podloga nije dostupna:", e.message));
     if (h) goTo(+h[2], +h[1]);
     Object.keys(SHORT).forEach(m => { new Image().src = imageUrl(m); });   // the other months, for instant switching

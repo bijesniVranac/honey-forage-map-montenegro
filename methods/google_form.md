@@ -31,12 +31,20 @@ Ako formu praviš ručno, podešavanja su:
 | 12 | `Web ili društvene mreže` | Short answer | ne | |
 | 13 | `Prikaz na karti` | Multiple choice | da | `Tačna lokacija` · `Približna lokacija (oko 1 km)` · `Ne prikazuj na karti (samo za analizu paše)` |
 | 14 | `E-mail za kontakt (ne objavljuje se)` | Short answer | ne | Email |
-| 15 | `Saglasnost` | Checkboxes | da | jedna opcija, saglasnost za objavu |
+| 15 | `Saglasnost za objavu` | Checkboxes | da | jedna opcija; uz napomenu da se može povući |
+| 16 | `Saglasnost za čuvanje van Crne Gore` | Checkboxes | da | izričita saglasnost za čuvanje kod Googlea van Crne Gore, uz opis rizika (član 50 stav 1 tačka 1) |
+| 17 | `Potvrda` | Checkboxes | da | najmanje 16 godina, svoj pčelinjak, pročitana politika privatnosti (član 9) |
+
+## Usklađenost sa Zakonom o zaštiti podataka o ličnosti
+
+Zakon („Sl. list CG“, br. 133/26) traži da pčelar u trenutku prikupljanja dobije osnovne informacije (član 14) i da saglasnost bude jasno odvojena od ostalog (član 8). Zato opis forme kratko kaže ko obrađuje podatke, zašto, gdje se čuvaju, koliko dugo i koja su prava, i vodi na [politiku privatnosti](../docs/privatnost.html). Saglasnosti su tri, svaka sa svojim kvadratićem. Skripta prihvata samo odgovor u kome su označene sve tri. Formu napravljenu prvom verzijom skripte uskladiš funkcijom `updateApiaryForm` iz [create_google_form.gs](create_google_form.gs).
+
+Zahtjev za brisanje ili povlačenje saglasnosti: obriši red u Google tabeli, u `pcelinjaci_pregled.csv` upiši `odbijeno`, pokreni skriptu i objavi `apiaries.json`, pa odgovori pčelaru u roku od mjesec dana. Preuzeti CSV obriši poslije obrade.
 
 ## Kako se odgovori koriste
 
 - **Privatnost.** Lokacija pčelinjaka je osjetljiva (krađe košnica), zato pčelar bira prikaz. „Približna“ se na karti pomjera na najbliži čvor mreže od 0,01° (oko 1 km). „Ne prikazuj“ se ne objavljuje uopšte; koristi se samo za kasniju analizu (npr. pravilo o razmaku između pčelinjaka).
 - **Objavljuje se:** naziv, vrsta, mjesto, opština, lokacija (prema izboru), broj košnica, način držanja, mjeseci, proizvodi, prodaja, telefon za kupce, web.
 - **Ne objavljuje se nikad:** e-mail i vrijeme slanja. Izvezeni CSV i pregledna tabela su u `data/raw/forms/`, koji ne ide na GitHub.
-- Bez saglasnosti skripta unos preskače.
+- Bez sve tri saglasnosti skripta unos preskače.
 - Svaki novi unos dobija status `na_provjeri`, a u aplikaciji piše „Prijavio pčelar, još nije provjereno“. Kad ga provjeriš, u `data/raw/forms/pcelinjaci_pregled.csv` promijeni `status` u `provjereno` (ili `odbijeno` da se skloni sa karte) i ponovo pokreni skriptu.
